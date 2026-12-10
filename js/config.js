@@ -1,32 +1,42 @@
 /* =====================================================================
    COSMIC VIKINGS: SITE SETTINGS
-   This is the only file the venue team needs to edit to go live.
+   The only file to edit to switch on bookings, event enquiries and feedback.
    ===================================================================== */
 window.CV_CONFIG = {
 
-  /* WhatsApp number that receives booking requests.
+  /* The site's public address. Menu QR codes point here so they work when
+     printed or shared. Keep the GitHub address even after a custom domain is
+     added: GitHub forwards it to the new domain automatically. */
+  siteUrl: "https://cosmicvikings.github.io/cosmic-vikings/",
+
+  /* Main WhatsApp number for bookings and enquiries.
      Digits only, with country code, no + or spaces. Example: 971501234567 */
   whatsapp: "",
 
-  /* Inbox that receives booking requests by email. */
+  /* Inbox shown on the site and used when a guest sends from their own mail app. */
   email: "",
 
-  /* Web3Forms access key: lets the email booking go straight to the inbox
-     above without opening the guest's mail app.
-     Get one free at https://web3forms.com (enter the inbox email, the key
-     arrives by mail) and paste it here. Leave empty to fall back to the
-     guest's own mail app. */
+  /* EMAIL DELIVERY: fill ONE of the two below so forms land straight in the inbox.
+
+     Option A (easiest): Web3Forms access key. Free at https://web3forms.com
+     Enter the inbox email there, the key arrives by mail, paste it here. */
   web3formsKey: "",
 
-  /* Instagram handle without @ (optional). Shows in the footer. */
-  instagram: "",
+  /* Option B: any form service or your own server that accepts a JSON POST
+     (Formspree, Getform, Zapier/Make webhook, a CRM, your own API).
+     If this is set it is used instead of Web3Forms. Each submission sends:
+     form ("booking" | "enquiry" | "feedback"), subject, message (full text),
+     plus every field (outlet, date, time, guests, name, mobile, email ...). */
+  formEndpoint: "",
 
-  /* Optional: a different WhatsApp number per venue. Leave a venue out to
-     use the main number above. Keys must match the venue names exactly. */
+  /* Optional: a different WhatsApp number per outlet or per venue.
+     Use the exact outlet name ("Cosmic Kitchen, Al Barsha") or just the
+     venue name ("Sips 'N' Taps"). Anything not listed uses the main number. */
   venueWhatsapp: {
-    // "Cosmic Kitchen": "971500000000",
-    // "Sips 'N' Taps": "971500000000",
+    // "Cosmic Kitchen, World Trade Centre": "971500000000",
+    // "Cosmic Kitchen, Al Barsha": "971500000000",
     // "Caf-De-Caf": "971500000000",
+    // "Sips 'N' Taps": "971500000000",
     // "The Lounge by Cosmic": "971500000000"
   }
 };

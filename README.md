@@ -1,59 +1,82 @@
 # Cosmic Vikings website
 
-Static website for Cosmic Vikings: Cosmic Kitchen, Sips 'N' Taps, Caf-De-Caf and The Lounge by Cosmic.
-Plain HTML, CSS and JavaScript. No server, no database, no build step needed to run it. Hosted on GitHub Pages.
+Static website for Cosmic Vikings: Cosmic Kitchen, Sips 'N' Taps, Caf-De-Caf and The Lounge by Cosmic,
+at Courtyard by Marriott World Trade Centre and Courtyard by Marriott Al Barsha, Dubai.
+Plain HTML, CSS and JavaScript. No server, no database, nothing to install. Hosted on GitHub Pages.
 
 ## Pages
 | File | Page |
 |---|---|
-| index.html | Cosmic Vikings home, links to all four venues |
-| cosmic-kitchen.html | Cosmic Kitchen (restaurant) |
-| sips-n-taps.html | Sips 'N' Taps (sports bar) |
-| caf-de-caf.html | Caf-De-Caf (café and deli) |
-| the-lounge.html | The Lounge by Cosmic (shisha lounge) |
+| index.html | Home: all venues, both locations |
+| cosmic-kitchen.html | Cosmic Kitchen (WTC and Al Barsha) |
+| sips-n-taps.html | Sips 'N' Taps (WTC) |
+| caf-de-caf.html | Caf-De-Caf (WTC and Al Barsha) |
+| the-lounge.html | The Lounge by Cosmic (WTC) |
+| enquire.html | Events and private bookings enquiry form |
+| feedback.html | Guest feedback form |
 
 ## Go live: edit one file
 Open `js/config.js` and fill in:
+1. `whatsapp`: main WhatsApp number, digits only with country code, e.g. `971501234567`
+2. `email`: the inbox that should receive bookings, enquiries and feedback
+3. Email delivery, pick one:
+   - `web3formsKey`: free key from https://web3forms.com (enter the inbox, the key arrives by mail), or
+   - `formEndpoint`: URL of any service or server that accepts a JSON POST (Formspree, a Zapier or Make webhook, a CRM, your own API)
+4. Optional `venueWhatsapp`: a separate WhatsApp number per outlet or venue
 
-1. `whatsapp`: booking WhatsApp number, digits only with country code, e.g. `971501234567`
-2. `email`: inbox that receives booking requests
-3. `web3formsKey`: free key from https://web3forms.com (enter the inbox email, the key arrives by mail). With it, email bookings land straight in the inbox. Without it, the guest's own mail app opens instead.
-4. `instagram`: handle without @ (optional)
-5. `venueWhatsapp`: optional separate number per venue
+Commit. The site updates within a minute or two. Nothing else needs touching.
 
-Commit the change. The site updates on GitHub Pages within a minute or two.
+## How the forms work
+Three forms, all sent the same way:
+- **Book a table** (pop-up on every page): outlet, date, time, guests, name, mobile, email, notes
+- **Events and private bookings** (enquire.html): occasion (corporate, birthday, private party, match screening, engagement, other), outlet, date, time, guests, budget, name, company, mobile, email, details
+- **Feedback** (feedback.html): outlet, visit date, star ratings (overall, food and drinks, service, atmosphere), comments, optional contact and call-back request
 
-## How booking works
-Every page has a "Book a table" form (venue, date, time, guests, name, mobile, optional email and notes).
-- **Send on WhatsApp** opens a chat with the venue number, booking already written. The guest presses send.
-- **Send by email** posts the booking to the inbox through Web3Forms, or opens the guest's mail app if no key is set.
-- A floating WhatsApp button on every page opens a chat with the venue.
-- Link straight to the form with `#book`, e.g. `https://yourdomain.com/sips-n-taps.html#book`.
+Each form can be sent two ways:
+- **Email**: goes straight to the inbox via `formEndpoint` or Web3Forms. If neither is set, the guest's mail app opens with everything filled in.
+- **WhatsApp**: opens a chat with the outlet's number, message already written. The guest presses send.
 
-## Custom domain
-GitHub repo > Settings > Pages > Custom domain. Enter the domain, then add the DNS records GitHub shows at your domain provider. Tick "Enforce HTTPS" once it's available.
+Every submission includes the outlet, so one inbox can serve all venues.
+Spam protection: a hidden honeypot field. Guests can be linked straight to a venue: `enquire.html#sips-n-taps`, `feedback.html#cosmic-kitchen`, any page with `#book`.
 
-## Still to replace before launch
-- Menus, prices and venue descriptions are samples (marked on each page)
-- Opening hours are TBC (Cosmic Kitchen hours taken from Marriott's listing, confirm them)
-- Photos: none yet
-- Cosmic Vikings group logo: the home page uses a text wordmark
+## Menus
+Menus are QR codes drawn live on each page (so they always point at the current web address):
+- Cosmic Kitchen: food and drinks menus, PDFs in `menus/` (replace the files to update)
+- Sips 'N' Taps: the eMenu (food and drinks)
+- The Lounge: the eMenu bar menu
+Menu links are set in the venue HTML files (`data-qr` and the button link next to it).
+
+## Custom domain (DNS)
+Done by whoever controls the domain. Order matters:
+1. GitHub: repo Settings > Pages > Custom domain. Enter the domain (e.g. `cosmicvikings.com`) and Save.
+   Recommended first: verify the domain under your GitHub account settings > Pages, so nobody else can claim it.
+2. At the domain provider, add:
+   - Apex domain, four A records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - Optional AAAA records: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - `www`: CNAME to `cosmicvikings.github.io` (account name only, no repo name)
+3. Back in Pages settings, tick "Enforce HTTPS" once it becomes available (can take up to 24 hours).
+Source: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
 
 ## Folder structure
 ```
-index.html              Home page (all venues)
-cosmic-kitchen.html     Venue pages: text, menu and hours live inside each file
-sips-n-taps.html
-caf-de-caf.html
-the-lounge.html
-js/config.js            Settings: WhatsApp, email, form key, Instagram  <- edit this to go live
-js/site.js              Booking form and star animation (no need to touch)
-css/site.css            All styling and venue colours
-assets/logos/           Venue logos (PNG, transparent)
-assets/patterns/        Background patterns per venue (SVG)
-assets/favicon.svg      Browser tab icon
+*.html                  Pages (text, hours and links live inside each file)
+js/config.js            Settings: WhatsApp, email, form delivery  <- edit this to go live
+js/site.js              Forms, star sky, galleries, QR codes (no need to touch)
+js/qrcode.js            QR code library (MIT licence, Kazuhiko Arase)
+css/site.css            All styling; venue colours in the "venue themes" block
+photos/                 Venue photos (WebP)
+media/                  Caf-De-Caf video and poster
+menus/                  Cosmic Kitchen menu PDFs
+assets/logos/           Venue logos
+assets/patterns/        Background patterns per venue
+assets/cursor/          Star mouse cursor
 ```
 
 ## Editing content
-Each page is plain HTML. To change a menu item, price, hours or description, open that venue's `.html` file, edit the text, commit. No build tools, no frameworks, nothing to install.
-To swap a logo, replace the file in `assets/logos/` keeping the same file name.
+Each page is plain HTML. To change hours, text or a photo, edit that page and commit.
+To swap a photo, replace the file in `photos/` keeping the same name.
+
+## Still open
+- Caf-De-Caf opening hours (shown as TBC)
+- Caf-De-Caf menu (no menu section until one exists) and Instagram
+- Cosmic Vikings group logo (home page uses a text wordmark)
