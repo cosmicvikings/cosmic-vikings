@@ -140,19 +140,6 @@ The old GitHub address keeps working. GitHub forwards it to your domain, so link
 
 ---
 
-## Step 4. Content still missing
-
-Send these to Om, or edit them yourself in the venue's `.html` file:
-
-- Caf-De-Caf opening hours (both branches show TBC), menu and Instagram
-- Confirm the Sips 'N' Taps hours: shown as 12:30 pm to 2 am weekdays and 12:30 pm to 3 am weekends
-- Confirm Cosmic Kitchen is open 24 hours at both WTC and Al Barsha (Marriott's site still lists 6:30 am to 11:30 pm for WTC)
-- A Cosmic Vikings group logo, if there is one (the home page uses the name in text for now)
-
-To update a menu PDF, replace the file in `menus/` keeping the same name. The QR codes keep working.
-
----
-
 ## Final check before you announce it
 
 - [ ] Home page and all 4 venue pages open on your phone

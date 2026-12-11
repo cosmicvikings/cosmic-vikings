@@ -77,8 +77,3 @@ assets/cursor/          Star mouse cursor
 ## Editing content
 Each page is plain HTML. To change hours, text or a photo, edit that page and commit.
 To swap a photo, replace the file in `photos/` keeping the same name.
-
-## Still open
-- Caf-De-Caf opening hours (shown as TBC)
-- Caf-De-Caf menu (no menu section until one exists) and Instagram
-- Cosmic Vikings group logo (home page uses a text wordmark)
