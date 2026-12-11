@@ -1,5 +1,7 @@
 # Cosmic Vikings website
 
+**Kiran: start with [GO-LIVE.md](GO-LIVE.md). It walks through WhatsApp, email, the booking forms and connecting your domain, step by step.**
+
 Static website for Cosmic Vikings: Cosmic Kitchen, Sips 'N' Taps, Caf-De-Caf and The Lounge by Cosmic,
 at Courtyard by Marriott World Trade Centre and Courtyard by Marriott Al Barsha, Dubai.
 Plain HTML, CSS and JavaScript. No server, no database, nothing to install. Hosted on GitHub Pages.
