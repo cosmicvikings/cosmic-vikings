@@ -364,6 +364,66 @@
     }));
   });
 
+  /* ---------- round clock for every time field ----------
+     The native field becomes a read-only box that opens a clock face:
+     hour, then minutes (quarter hours), with AM / PM. Value reads "8:30 PM". */
+  const timeFields = document.querySelectorAll('input[type="time"]');
+  if (timeFields.length && window.HTMLDialogElement) {
+    const ck = document.createElement("dialog");
+    ck.className = "clock";
+    ck.setAttribute("aria-label", "Choose a time");
+    ck.innerHTML = '<div class="ck-head"><button type="button" data-mode="h" aria-label="Hour"></button><span>:</span><button type="button" data-mode="m" aria-label="Minutes"></button>'
+      + '<div class="ck-ap"><button type="button" data-ap="AM">AM</button><button type="button" data-ap="PM">PM</button></div></div>'
+      + '<div class="ck-face"><i class="ck-hand"></i><i class="ck-pin"></i><div class="ck-nums"></div></div>'
+      + '<div class="ck-act"><button type="button" data-ck="clear">Clear</button><button type="button" data-ck="cancel">Cancel</button><button type="button" data-ck="ok">OK</button></div>';
+    document.body.appendChild(ck);
+    const nums = ck.querySelector(".ck-nums"), hand = ck.querySelector(".ck-hand");
+    let field = null, h = 8, m = 0, ap = "PM", mode = "h";
+    const two = n => String(n).padStart(2, "0");
+    const draw = focus => {
+      const list = mode === "h" ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 15, 30, 45];
+      const cur = mode === "h" ? h : m;
+      nums.innerHTML = list.map((v, i) => {
+        const a = i / list.length * 2 * Math.PI;
+        return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '" style="left:' + (50 + 39 * Math.sin(a)).toFixed(2) + '%;top:' + (50 - 39 * Math.cos(a)).toFixed(2) + '%">' + (mode === "h" ? v : two(v)) + '</button>';
+      }).join("");
+      hand.style.transform = "rotate(" + (mode === "h" ? h % 12 * 30 : m * 6) + "deg)";
+      ck.querySelector('[data-mode="h"]').textContent = h;
+      ck.querySelector('[data-mode="m"]').textContent = two(m);
+      ck.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      ck.querySelectorAll("[data-ap]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ap === ap)));
+      if (focus) nums.querySelector('[aria-pressed="true"]')?.focus();
+    };
+    ck.addEventListener("click", e => {
+      if (e.target === ck) { ck.close(); return; }
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.v !== undefined) {
+        if (mode === "h") { h = Number(b.dataset.v); mode = "m"; } else m = Number(b.dataset.v);
+        draw(true);
+      } else if (b.dataset.mode) { mode = b.dataset.mode; draw(); }
+      else if (b.dataset.ap) { ap = b.dataset.ap; draw(); }
+      else {
+        if (b.dataset.ck === "ok") field.value = h + ":" + two(m) + " " + ap;
+        if (b.dataset.ck === "clear") field.value = "";
+        ck.close();
+      }
+    });
+    const open = el => {
+      field = el;
+      const p = /^(\d+):(\d+) (AM|PM)$/.exec(el.value);
+      [h, m, ap] = p ? [Number(p[1]), Number(p[2]), p[3]] : [8, 0, "PM"];
+      mode = "h"; draw(); ck.showModal(); draw(true);
+    };
+    timeFields.forEach(el => {
+      el.type = "text"; el.readOnly = true; el.removeAttribute("step");
+      el.placeholder = "Select time"; el.inputMode = "none";
+      el.classList.add("ck-input"); el.setAttribute("aria-haspopup", "dialog");
+      el.addEventListener("click", () => open(el));
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(el); } });
+    });
+  }
+
   /* ---------- 5. forms ----------
      Every form sends the same way:
        Email:    to cfg.formEndpoint (any JSON form service or your own server) if set,
@@ -382,10 +442,27 @@
     if (opt) sel.value = opt.value;
   };
 
-  const collect = form => {
+  /* name, mobile and email are remembered on the guest's own device (not for feedback, which can be anonymous) */
+  const KEEP = ["name", "mobile", "email"], STORE = "cv-guest";
+  const remembered = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } };
+  const remember = (type, data) => {
+    if (type === "feedback") return;
+    const g = remembered();
+    KEEP.forEach(k => { if (data[k]) g[k] = data[k]; });
+    try { localStorage.setItem(STORE, JSON.stringify(g)); } catch (_) {}
+  };
+  const fillGuest = form => {
+    if (form.dataset.form === "feedback") return;
+    const g = remembered();
+    KEEP.forEach(k => { const el = form.querySelector(`input[name="${k}"]`); if (el && !el.value && typeof g[k] === "string") el.value = g[k]; });
+  };
+
+  const collect = (form, via) => {
     const f = new FormData(form), data = {};
     for (const [k, v] of f.entries()) { const t = String(v).trim(); if (t && k !== "botcheck") data[k] = t; }
     const missing = [...form.querySelectorAll("[required]")].filter(el => {
+      /* on WhatsApp the team already sees the guest's name and number */
+      if (via === "whatsapp" && form.dataset.form !== "feedback" && (el.name === "name" || el.name === "mobile")) return false;
       if (el.type === "radio") return !form.querySelector(`input[name="${el.name}"]:checked`);
       return !String(el.value).trim();
     }).map(el => (el.closest("fieldset")?.querySelector("legend") || el.closest("label"))?.firstChild?.textContent.trim().toLowerCase());
@@ -425,13 +502,14 @@
 
   const THANKS = {
     booking: d => `Request sent to ${d.outlet}. The team will confirm on ${d.mobile}.`,
-    enquiry: d => `Thanks ${d.name.split(" ")[0]}. The events team will get back to you about your ${d.occasion.toLowerCase()} soon.`,
+    enquiry: d => `Thanks ${(d.name || "").split(" ")[0]}. The events team will get back to you about your ${d.occasion.toLowerCase()} soon.`,
     feedback: () => "Thank you. Your feedback has gone to the managers."
   };
 
   document.querySelectorAll("form[data-form]").forEach(form => {
     const err = form.querySelector(".err"), act = form.querySelector(".fact"), done = form.querySelector(".fdone");
     const msg = form.querySelector(".fmsg"), go = form.querySelector(".fgo");
+    fillGuest(form);
     form.querySelectorAll("[data-today]").forEach(el => { if (el.hasAttribute("data-past")) el.max = today(); else el.min = today(); el.value = today(); });
     const reset = () => { act.hidden = false; done.hidden = true; err.textContent = ""; };
     const show = (text, href, label) => {
@@ -443,18 +521,24 @@
       const outlet = form.querySelector('select[name="outlet"]')?.value;
       form.reset(); form.querySelectorAll("[data-today]").forEach(el => { el.value = today(); });
       if (outlet) form.querySelector('select[name="outlet"]').value = outlet;
+      fillGuest(form);
       reset();
     });
     form.addEventListener("submit", async e => {
       e.preventDefault();
       const via = (e.submitter && e.submitter.dataset.via) || "email";
-      const m = collect(form);
+      const m = collect(form, via);
       if (m.error) { err.textContent = m.error; return; }
       err.textContent = "";
+      if (!m.bot) remember(m.type, m.data);
       if (m.bot) { show(THANKS[m.type](m.data)); return; }
       if (via === "whatsapp") {
         const url = waUrl(waFor(m.data.outlet), m.text);
-        let w = null; try { w = window.open(url, "_blank"); if (w) w.opener = null; } catch (_) {}
+        /* phones go straight to the app in the same tab; desktops get a new tab */
+        const touch = matchMedia("(pointer: coarse)").matches;
+        let w = null;
+        if (touch) { show("Press send in WhatsApp and the team will reply.", url, "Open WhatsApp"); location.href = url; return; }
+        try { w = window.open(url, "_blank"); if (w) w.opener = null; } catch (_) {}
         show(w ? "WhatsApp opened with your message. Press send there and the team will reply." : "Your message is ready. Tap below to open WhatsApp and press send.", url, "Open WhatsApp");
         return;
       }
