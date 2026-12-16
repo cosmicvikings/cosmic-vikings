@@ -11,10 +11,10 @@ window.CV_CONFIG = {
 
   /* Main WhatsApp number for bookings and enquiries.
      Digits only, with country code, no + or spaces. Example: 971501234567 */
-  whatsapp: "",
+  whatsapp: "971525523152",
 
   /* Inbox shown on the site and used when a guest sends from their own mail app. */
-  email: "",
+  email: "reservations@cosmicvikings.com",
 
   /* EMAIL DELIVERY: fill ONE of the two below so forms land straight in the inbox.
 
