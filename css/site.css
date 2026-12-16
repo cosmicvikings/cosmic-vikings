@@ -308,25 +308,25 @@ dialog.book::backdrop{background:rgba(8,9,11,.6);backdrop-filter:blur(4px)}
 
 /* round clock time picker */
 .fform input.ck-input,.bform input.ck-input{cursor:pointer;padding-right:42px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317181c' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") no-repeat right 12px center/21px}
-dialog.clock{border:0;border-radius:24px;padding:20px;width:min(320px,calc(100vw - 24px));background:#fff;color:#17181c;font-family:var(--body);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.clock{border:0;border-radius:16px;padding:14px;width:min(256px,calc(100vw - 24px));background:#fff;color:#17181c;font-family:var(--body);box-shadow:0 12px 32px rgba(0,0,0,.22)}
 dialog.clock::backdrop{background:rgba(0,0,0,.5)}
 .clock button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .clock button:focus-visible{outline:3px solid #e5b33b;outline-offset:2px}
-.ck-head{display:flex;align-items:center;justify-content:center;gap:4px;font-size:46px;line-height:1}
-.ck-head>button{padding:8px;border-radius:14px;min-width:74px;font-variant-numeric:tabular-nums}
+.ck-head{display:flex;align-items:center;justify-content:center;gap:2px;font-size:28px;font-weight:500;line-height:1}
+.ck-head>button{padding:7px 6px;border-radius:10px;min-width:48px;font-variant-numeric:tabular-nums}
 .ck-head>button[aria-pressed=true]{background:#f1eee5}
-.ck-ap{display:grid;gap:6px;margin-left:8px}
-.ck-ap button{font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;border:1.5px solid #d9d6cc}
+.ck-ap{display:flex;gap:4px;margin-left:10px}
+.ck-ap button{font-size:12px;font-weight:600;letter-spacing:.03em;padding:8px 8px;border-radius:8px;border:1px solid #d9d6cc}
 .ck-ap button[aria-pressed=true]{background:#17181c;color:#fff;border-color:#17181c}
-.ck-face{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:16px auto;border-radius:50%;background:#f1eee5}
+.ck-face{position:relative;width:100%;max-width:196px;aspect-ratio:1;margin:12px auto;border-radius:50%;background:#f1eee5}
 .ck-nums{position:absolute;inset:0}
-.ck-nums button{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;font-size:16px;transition:background .15s}
+.ck-nums button{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;font-size:13px;transition:background .15s}
 .ck-nums button:hover{background:#e3dfd2}
 .ck-nums button[aria-pressed=true]{background:#17181c;color:#fff}
-.ck-hand{position:absolute;left:calc(50% - 1px);bottom:50%;width:2px;height:32%;background:#17181c;transform-origin:50% 100%;transition:transform .25s}
-.ck-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:#17181c;transform:translate(-50%,-50%)}
+.ck-hand{position:absolute;left:calc(50% - .75px);bottom:50%;width:1.5px;height:32%;background:#17181c;transform-origin:50% 100%;transition:transform .25s}
+.ck-pin{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#17181c;transform:translate(-50%,-50%)}
 .ck-act{display:flex;justify-content:flex-end;gap:6px}
-.ck-act button{min-height:44px;padding:0 14px;border-radius:999px;font-weight:600}
+.ck-act button{min-height:34px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600}
 .ck-act [data-ck=clear]{margin-right:auto;opacity:.7}
-.ck-act [data-ck=ok]{background:#17181c;color:#fff;padding:0 22px}
+.ck-act [data-ck=ok]{background:#17181c;color:#fff;padding:0 18px}
 @media(prefers-reduced-motion:reduce){.ck-hand,.ck-nums button{transition:none}}
