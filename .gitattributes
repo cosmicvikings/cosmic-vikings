@@ -1,0 +1,3 @@
+# server/ is installed on the VM by server/setup.sh and must never be copied into the web root
+server export-ignore
+server/** text eol=lf

@@ -27,7 +27,7 @@ window.CV_CONFIG = {
      If this is set it is used instead of Web3Forms. Each submission sends:
      form ("booking" | "enquiry" | "feedback"), subject, message (full text),
      plus every field (outlet, date, time, guests, name, mobile, email ...). */
-  formEndpoint: "",
+  formEndpoint: "/api/book",
 
   /* Optional: a different WhatsApp number per outlet or per venue.
      Use the exact outlet name ("Cosmic Kitchen, Al Barsha") or just the
