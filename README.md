@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript. No server, no database, nothing to install. Host
 | index.html | Home: all venues, both locations |
 | cosmic-kitchen.html | Cosmic Kitchen (WTC and Al Barsha) |
 | sips-n-taps.html | Sips 'N' Taps (WTC) |
-| caf-de-caf.html | Caf-De-Caf (WTC and Al Barsha) |
+| caf-de-caf.html | Caf-De-Caf (WTC) |
 | the-lounge.html | The Lounge by Cosmic (WTC) |
 | enquire.html | Events and private bookings enquiry form |
 | feedback.html | Guest feedback form |
