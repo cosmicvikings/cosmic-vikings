@@ -364,63 +364,146 @@
     }));
   });
 
-  /* ---------- round clock for every time field ----------
-     The native field becomes a read-only box that opens a clock face:
-     hour, then minutes (quarter hours), with AM / PM. Value reads "8:30 PM". */
+  /* ---------- time fields: type a time or pick it on a round clock ---------- */
+  const two = n => String(n).padStart(2, "0");
+  /* "837pm", "8:37 PM", "8 pm", "20:37", "08:15" -> { h: 1-12, m: 0-59, ap }. No AM/PM on 1-12 means PM. */
+  const parseTime = raw => {
+    const p = /^(\d{1,2})(?:[:.h]?(\d{2}))?(a|am|p|pm)?$/.exec(String(raw).toLowerCase().replace(/\s|(?<=[apm])\./g, ""));
+    if (!p) return null;
+    let h = Number(p[1]); const m = Number(p[2] || 0);
+    if (m > 59) return null;
+    let ap = p[3] ? (p[3][0] === "a" ? "AM" : "PM") : null;
+    if (ap) { if (h < 1 || h > 12) return null; }
+    else if (h > 23) return null;
+    else if (h === 0 || h > 12 || /^0/.test(p[1])) { ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; }
+    else ap = "PM";
+    return { h, m, ap };
+  };
+  const fmtTime = t => t.h + ":" + two(t.m) + " " + t.ap;
+
   const timeFields = document.querySelectorAll('input[type="time"]');
   if (timeFields.length && window.HTMLDialogElement) {
     const ck = document.createElement("dialog");
     ck.className = "clock";
     ck.setAttribute("aria-label", "Choose a time");
-    ck.innerHTML = '<div class="ck-head"><button type="button" data-mode="h" aria-label="Hour"></button><span>:</span><button type="button" data-mode="m" aria-label="Minutes"></button>'
+    ck.innerHTML = '<div class="ck-head"><input data-mode="h" inputmode="numeric" maxlength="2" aria-label="Hour"><span>:</span><input data-mode="m" inputmode="numeric" maxlength="2" aria-label="Minutes">'
       + '<div class="ck-ap"><button type="button" data-ap="AM">AM</button><button type="button" data-ap="PM">PM</button></div></div>'
       + '<div class="ck-face"><i class="ck-hand"></i><i class="ck-pin"></i><div class="ck-nums"></div></div>'
       + '<div class="ck-act"><button type="button" data-ck="clear">Clear</button><button type="button" data-ck="cancel">Cancel</button><button type="button" data-ck="ok">OK</button></div>';
     document.body.appendChild(ck);
-    const nums = ck.querySelector(".ck-nums"), hand = ck.querySelector(".ck-hand");
-    let field = null, h = 8, m = 0, ap = "PM", mode = "h";
-    const two = n => String(n).padStart(2, "0");
-    const draw = focus => {
-      const list = mode === "h" ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 15, 30, 45];
-      const cur = mode === "h" ? h : m;
-      nums.innerHTML = list.map((v, i) => {
-        const a = i / list.length * 2 * Math.PI;
-        return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '" style="left:' + (50 + 39 * Math.sin(a)).toFixed(2) + '%;top:' + (50 - 39 * Math.cos(a)).toFixed(2) + '%">' + (mode === "h" ? v : two(v)) + '</button>';
-      }).join("");
-      hand.style.transform = "rotate(" + (mode === "h" ? h % 12 * 30 : m * 6) + "deg)";
-      ck.querySelector('[data-mode="h"]').textContent = h;
-      ck.querySelector('[data-mode="m"]').textContent = two(m);
-      ck.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-      ck.querySelectorAll("[data-ap]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ap === ap)));
-      if (focus) nums.querySelector('[aria-pressed="true"]')?.focus();
+    const nums = ck.querySelector(".ck-nums"), hand = ck.querySelector(".ck-hand"), face = ck.querySelector(".ck-face");
+    const heads = [...ck.querySelectorAll("input[data-mode]")];
+    let field = null, before = "", keep = false, t = { h: 8, m: 0, ap: "PM" }, mode = "h";
+    const setField = v => { field.value = v; field.dispatchEvent(new Event("ck-sync")); };
+    const paint = () => {
+      const cur = mode === "h" ? t.h : t.m;
+      nums.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === cur)));
+      hand.style.transform = "rotate(" + (mode === "h" ? t.h % 12 * 30 : t.m * 6) + "deg)";
+      heads.forEach(i => {
+        i.classList.toggle("on", i.dataset.mode === mode);
+        if (i !== document.activeElement) i.value = i.dataset.mode === "h" ? t.h : two(t.m);
+      });
+      ck.querySelectorAll("[data-ap]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ap === t.ap)));
     };
+    const draw = () => {
+      const list = mode === "h" ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+      nums.innerHTML = list.map((v, i) => {
+        const a = i / 12 * 2 * Math.PI;
+        return '<button type="button" data-v="' + v + '" style="left:' + (50 + 39 * Math.sin(a)).toFixed(2) + '%;top:' + (50 - 39 * Math.cos(a)).toFixed(2) + '%">' + (mode === "h" ? v : two(v)) + '</button>';
+      }).join("");
+      face.classList.toggle("minutes", mode === "m");
+      paint();
+    };
+    const dismiss = () => { setField(before); keep = true; ck.close(); };
+    const change = () => { setField(fmtTime(t)); paint(); };
+    const setMode = m => { if (m !== mode) { mode = m; draw(); } };
+    heads.forEach(i => {
+      i.addEventListener("focus", () => { setMode(i.dataset.mode); i.select(); });
+      i.addEventListener("input", () => {
+        i.value = i.value.replace(/\D/g, "");
+        if (!i.value) return;
+        let n = Number(i.value);
+        if (i.dataset.mode === "m") { if (n > 59) return; t.m = n; }
+        else {
+          if (n > 23) return;
+          if (n === 0 || n > 12) { t.ap = n < 12 ? "AM" : "PM"; n = n % 12 || 12; }
+          t.h = n;
+        }
+        change();
+      });
+      i.addEventListener("blur", paint);
+      i.addEventListener("keydown", e => {
+        const step = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+        if (step) {
+          e.preventDefault();
+          if (i.dataset.mode === "m") t.m = (t.m + step + 60) % 60; else t.h = (t.h - 1 + step + 12) % 12 + 1;
+          change();
+          i.value = i.dataset.mode === "h" ? t.h : two(t.m);
+        } else if (e.key === "Enter") { e.preventDefault(); keep = true; ck.close(); }
+      });
+    });
+    /* minutes: tap or drag anywhere on the face, to the exact minute */
+    let dragging = false;
+    const fromPointer = e => {
+      const r = face.getBoundingClientRect();
+      const a = Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY);
+      t.m = (Math.round(a / (2 * Math.PI) * 60) + 60) % 60;
+      change();
+    };
+    face.addEventListener("pointerdown", e => {
+      if (mode !== "m") return;
+      e.preventDefault();
+      document.activeElement?.blur?.();
+      dragging = true; face.setPointerCapture(e.pointerId); fromPointer(e);
+    });
+    face.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
+    ["pointerup", "pointercancel"].forEach(ev => face.addEventListener(ev, () => { dragging = false; }));
     ck.addEventListener("click", e => {
-      if (e.target === ck) { ck.close(); return; }
+      if (e.target === ck) { dismiss(); return; }
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.v !== undefined) {
-        if (mode === "h") { h = Number(b.dataset.v); mode = "m"; } else m = Number(b.dataset.v);
-        draw(true);
-      } else if (b.dataset.mode) { mode = b.dataset.mode; draw(); }
-      else if (b.dataset.ap) { ap = b.dataset.ap; draw(); }
+        if (mode === "h") { t.h = Number(b.dataset.v); change(); setMode("m"); }
+        else { t.m = Number(b.dataset.v); change(); }
+      } else if (b.dataset.ap) { t.ap = b.dataset.ap; change(); }
       else {
-        if (b.dataset.ck === "ok") field.value = h + ":" + two(m) + " " + ap;
-        if (b.dataset.ck === "clear") field.value = "";
-        ck.close();
+        if (b.dataset.ck === "ok") { setField(fmtTime(t)); keep = true; }
+        if (b.dataset.ck === "clear") { setField(""); keep = true; }
+        if (b.dataset.ck === "cancel") dismiss(); else ck.close();
       }
     });
+    /* Cancel, Esc and a tap outside put back what was there before */
+    ck.addEventListener("cancel", () => { setField(before); keep = true; });
     const open = el => {
-      field = el;
-      const p = /^(\d+):(\d+) (AM|PM)$/.exec(el.value);
-      [h, m, ap] = p ? [Number(p[1]), Number(p[2]), p[3]] : [8, 0, "PM"];
-      mode = "h"; draw(); ck.showModal(); draw(true);
+      field = el; before = el.value; keep = false;
+      t = parseTime(el.value) || { h: 8, m: 0, ap: "PM" };
+      mode = "h"; draw(); ck.showModal();
+      nums.querySelector('[aria-pressed="true"]')?.focus();
     };
     timeFields.forEach(el => {
-      el.type = "text"; el.readOnly = true; el.removeAttribute("step");
-      el.placeholder = "Select time"; el.inputMode = "none";
-      el.classList.add("ck-input"); el.setAttribute("aria-haspopup", "dialog");
-      el.addEventListener("click", () => open(el));
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(el); } });
+      el.type = "text"; el.removeAttribute("step");
+      el.placeholder = "e.g. 8:30 PM"; el.autocomplete = "off";
+      el.classList.add("ck-input");
+      const wrap = document.createElement("span");
+      wrap.className = "ck-wrap";
+      el.before(wrap); wrap.appendChild(el);
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "ck-open";
+      btn.setAttribute("aria-label", "Open clock"); btn.setAttribute("aria-haspopup", "dialog");
+      btn.addEventListener("click", () => open(el));
+      wrap.appendChild(btn);
+      const hint = document.createElement("small");
+      hint.className = "ck-hint"; hint.setAttribute("aria-live", "polite");
+      wrap.appendChild(hint);
+      const show = () => {
+        const v = el.value.trim(), p = v && parseTime(v);
+        hint.textContent = !v || (p && fmtTime(p) === v) ? "" : p ? fmtTime(p) : "Type a time like 8:30 PM";
+        hint.classList.toggle("bad", Boolean(v) && !p);
+      };
+      el.addEventListener("input", show);
+      el.addEventListener("ck-sync", show);
+      el.addEventListener("change", () => { const p = parseTime(el.value); if (p) el.value = fmtTime(p); show(); });
+      el.form?.addEventListener("reset", () => setTimeout(show));
     });
   }
 
@@ -458,6 +541,12 @@
   };
 
   const collect = (form, via) => {
+    for (const el of form.querySelectorAll("input.ck-input")) {
+      if (!el.value.trim()) continue;
+      const p = parseTime(el.value);
+      if (!p) return { error: "Please enter a time like 8:30 PM." };
+      el.value = fmtTime(p);
+    }
     const f = new FormData(form), data = {};
     for (const [k, v] of f.entries()) { const t = String(v).trim(); if (t && k !== "botcheck") data[k] = t; }
     const missing = [...form.querySelectorAll("[required]")].filter(el => {
