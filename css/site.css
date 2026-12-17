@@ -50,7 +50,7 @@ p{margin:0 0 1em;max-width:62ch}
 .msub{font:600 8.5px/1 var(--body);font-variation-settings:normal;letter-spacing:.09em;text-transform:uppercase;opacity:.72;white-space:normal;overflow-wrap:anywhere}
 .star{width:14px;height:14px;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.links a{white-space:nowrap;padding:10px 12px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;opacity:.8}
+.links a{padding:10px 12px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;opacity:.8}
 .links a:hover,.links a[aria-current]{opacity:1;background:var(--line)}
 .book-btn{flex:none}
 .mnav{display:none;position:relative}
@@ -61,20 +61,20 @@ p{margin:0 0 1em;max-width:62ch}
 .mnav nav{position:absolute;right:0;top:54px;min-width:220px;display:grid;padding:8px;border-radius:16px;background:#141518;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .mnav nav a{padding:12px 14px;border-radius:10px;text-decoration:none;color:#f3efe6;font-weight:500}
 .mnav nav a:hover,.mnav nav a[aria-current]{background:rgba(255,255,255,.08)}
-@media(max-width:1180px){.links{display:none}.book-btn{margin-left:auto}.mnav{display:block}}
+@media(max-width:900px){.links{display:none}.book-btn{margin-left:auto}.mnav{display:block}}
 @media(max-width:420px){.book-btn{padding:0 14px;font-size:14px}.top{gap:12px}.mname{font-size:14px}.msub{font-size:7px;letter-spacing:.05em}}
 .book-btn{gap:.3em}
 @media(max-width:380px){.book-btn .bx{display:none}}
 @media(max-width:350px){.mark{gap:8px}.mname{font-size:12.5px}.msub{font-size:6.5px}.top{padding-left:14px;padding-right:14px}}
 
 /* ---------- home hero (night sky) ---------- */
-.hub .hero{min-height:min(66vh,600px);display:flex;align-items:flex-end;overflow:hidden;padding-bottom:clamp(48px,8vw,110px);
+.hub .hero{min-height:min(80vh,760px);display:flex;align-items:flex-end;overflow:hidden;padding-bottom:clamp(48px,8vw,110px);
   background:radial-gradient(60% 50% at 78% 22%,rgba(120,150,210,.10),transparent 70%),radial-gradient(45% 40% at 15% 75%,rgba(244,67,108,.05),transparent 70%),var(--bg)}
 .sky{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .hin{position:relative;z-index:1;max-width:1240px;margin:0 auto;width:100%;pointer-events:none}
 .hin a,.hin button{pointer-events:auto}
-.hub h1{font-size:clamp(46px,7.4vw,108px);font-weight:900;font-variation-settings:"wdth" 125;letter-spacing:-.02em;line-height:.86;margin-bottom:.25em}
+.hub h1{font-size:clamp(64px,13vw,196px);font-weight:900;font-variation-settings:"wdth" 125;letter-spacing:-.02em;line-height:.86;margin-bottom:.25em}
 .lede{font-size:clamp(17px,1.6vw,21px);color:var(--mute);max-width:46ch}
 .hcta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .hint{position:absolute;right:max(5vw,18px);bottom:28px;z-index:1;font-size:13px;color:var(--mute);opacity:.8;pointer-events:none}
