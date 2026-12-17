@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+"""Cosmic Vikings admin service: staff login, text/image edits, uploads, history.
+
+Standard library only. Listens on 127.0.0.1 behind Nginx (/admin-api/).
+
+Run the service:   admin.py serve --site /var/www/cosmicvikings --data /var/lib/cosmicvikings-admin
+Manage staff:      admin.py adduser NAME | passwd NAME | deluser NAME | users  (same --data)
+Local testing:     admin.py serve --site . --data ./.admin-data --dev --port 8124
+                   (--dev also serves the website files and allows http cookies)
+
+What it writes (and nothing else):
+  <site>/content/site.js   the published edits, loaded by every page
+  <site>/uploads/*         images staff uploaded
+  <data>/...               users, version history, activity log (not web-visible)
+"""
+import argparse
+import getpass
+import hashlib
+import hmac
+import http.server
+import json
+import os
+import re
+import secrets
+import socketserver
+import sys
+import threading
+import time
+from pathlib import Path
+
+MAX_JSON = 1_000_000
+MAX_IMAGE = 8_000_000
+SESSION_IDLE = 8 * 3600
+SESSION_MAX = 12 * 3600
+HISTORY_KEEP = 60
+KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,90}$")
+SRC_RE = re.compile(r"^(uploads|photos|assets|media)/[A-Za-z0-9._/-]+$")
+USER_RE = re.compile(r"^[A-Za-z0-9._-]{2,32}$")
+CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+IMAGE_TYPES = [(b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png"), (b"GIF8", "gif")]
+
+LOCK = threading.Lock()
+SESSIONS = {}          # sha256(token) -> dict(user, csrf, born, seen)
+FAILS = {}             # ip or user -> [timestamps]
+CFG = {}
+
+
+# ---------------------------------------------------------------- helpers
+def now():
+    return int(time.time())
+
+
+def atomic_write(path, data, mode=0o644):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}.tmp")
+    tmp.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def read_json(path, default):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def hash_pw(password, salt=None, iters=240_000):
+    salt = salt or secrets.token_hex(16)
+    h = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), iters).hex()
+    return {"salt": salt, "hash": h, "iter": iters}
+
+
+def check_pw(rec, password):
+    if not rec:
+        hash_pw("x", "00" * 16)  # keep timing similar for unknown users
+        return False
+    h = hash_pw(password, rec["salt"], rec["iter"])["hash"]
+    return hmac.compare_digest(h, rec["hash"])
+
+
+def audit(user, what):
+    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {user} {what}\n"
+    with LOCK, open(CFG["data"] / "activity.log", "a", encoding="utf-8") as f:
+        f.write(line)
+
+
+def too_many(key):
+    t = now()
+    FAILS[key] = [x for x in FAILS.get(key, []) if t - x < 900]
+    return len(FAILS[key]) >= 8
+
+
+# ---------------------------------------------------------------- content
+def content_path():
+    return CFG["site"] / "content" / "site.js"
+
+
+def load_content():
+    p = CFG["data"] / "content.json"
+    c = read_json(p, None)
+    if c is None:
+        c = {"rev": 0, "text": {}, "img": {}}
+    c.setdefault("text", {}), c.setdefault("img", {}), c.setdefault("rev", 0)
+    return c
+
+
+def publish(content):
+    """Write the data file and the public script. Caller holds LOCK."""
+    atomic_write(CFG["data"] / "content.json", json.dumps(content, ensure_ascii=False, indent=1), 0o600)
+    public = {"text": content["text"], "img": content["img"]}
+    js = json.dumps(public, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
+    atomic_write(content_path(), f"/* written by the admin area: do not edit by hand */\nwindow.CV_CONTENT={js};\n")
+
+
+def validate(body):
+    text, img = body.get("text"), body.get("img")
+    if not isinstance(text, dict) or not isinstance(img, dict):
+        raise ValueError("Bad content format.")
+    if len(text) > 1500 or len(img) > 400:
+        raise ValueError("Too many changes in one go.")
+    clean_t, clean_i = {}, {}
+    for k, v in text.items():
+        if not KEY_RE.match(k) or not isinstance(v, str):
+            raise ValueError("Bad text entry.")
+        if len(v) > 3000:
+            raise ValueError("One of the texts is too long (limit 3000 characters).")
+        clean_t[k] = CTRL_RE.sub("", v.replace("\r\n", "\n").replace("\r", "\n"))
+    for k, v in img.items():
+        if not KEY_RE.match(k) or not isinstance(v, dict):
+            raise ValueError("Bad image entry.")
+        src, alt = v.get("src"), v.get("alt", "")
+        if not isinstance(src, str) or not SRC_RE.match(src) or ".." in src:
+            raise ValueError("Bad image address.")
+        if not (CFG["site"] / src).is_file():
+            raise ValueError(f"Image not found: {src}")
+        if not isinstance(alt, str) or len(alt) > 300:
+            raise ValueError("Image description is too long (limit 300 characters).")
+        clean_i[k] = {"src": src, "alt": CTRL_RE.sub("", alt)}
+    return clean_t, clean_i
+
+
+def summarize(old, new):
+    t = sum(1 for k in set(old["text"]) | set(new["text"]) if old["text"].get(k) != new["text"].get(k))
+    i = sum(1 for k in set(old["img"]) | set(new["img"]) if old["img"].get(k) != new["img"].get(k))
+    return t, i
+
+
+def snapshot(content, user, t, i):
+    hist = CFG["data"] / "history"
+    hist.mkdir(parents=True, exist_ok=True)
+    sid = f"{now()}-{content['rev']}"
+    atomic_write(hist / f"{sid}.json", json.dumps({"id": sid, "ts": now(), "user": user, "texts": t, "images": i,
+                                                   "text": content["text"], "img": content["img"]}), 0o600)
+    for old in sorted(hist.glob("*.json"))[:-HISTORY_KEEP]:
+        old.unlink(missing_ok=True)
+
+
+def history_list():
+    out = []
+    for p in sorted((CFG["data"] / "history").glob("*.json"), reverse=True):
+        h = read_json(p, None)
+        if h:
+            out.append({k: h.get(k) for k in ("id", "ts", "user", "texts", "images")})
+    return out
+
+
+# ---------------------------------------------------------------- http
+class Handler(http.server.SimpleHTTPRequestHandler):
+    server_version = "cv-admin"
+    protocol_version = "HTTP/1.1"
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=str(CFG["site"]), **k)
+
+    def log_message(self, fmt, *args):
+        if CFG.get("verbose"):
+            sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
+
+    # ---- plumbing
+    def ip(self):
+        return self.headers.get("X-Real-IP") or self.client_address[0]
+
+    def send_json(self, code, obj, cookie=None):
+        body = json.dumps(obj).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def body(self, limit):
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            n = -1
+        if n < 0 or n > limit:
+            self.close_connection = True
+            raise OverflowError
+        return self.rfile.read(n) if n else b""
+
+    def cookie_for(self, token, max_age):
+        secure = "" if CFG["dev"] else "; Secure"
+        return f"cvadmin={token}; HttpOnly; SameSite=Strict; Path=/admin-api/; Max-Age={max_age}{secure}"
+
+    def session(self):
+        raw = self.headers.get("Cookie", "")
+        m = re.search(r"(?:^|;\s*)cvadmin=([A-Za-z0-9_-]{20,80})", raw)
+        if not m:
+            return None
+        key = hashlib.sha256(m.group(1).encode()).hexdigest()
+        s = SESSIONS.get(key)
+        t = now()
+        if not s or t - s["seen"] > SESSION_IDLE or t - s["born"] > SESSION_MAX:
+            SESSIONS.pop(key, None)
+            return None
+        s["seen"] = t
+        s["key"] = key
+        return s
+
+    def same_origin(self):
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        host = self.headers.get("Host", "")
+        return re.sub(r"^https?://", "", origin) == host
+
+    # ---- routing
+    def do_GET(self):
+        if self.path.startswith("/admin-api/"):
+            return self.api("GET")
+        if CFG["dev"]:
+            return super().do_GET()
+        self.send_json(404, {"error": "Not found"})
+
+    def do_HEAD(self):
+        if CFG["dev"] and not self.path.startswith("/admin-api/"):
+            return super().do_HEAD()
+        self.send_json(404, {"error": "Not found"})
+
+    def do_POST(self):
+        self.api("POST")
+
+    def do_PUT(self):
+        self.api("PUT")
+
+    def end_headers(self):
+        if CFG["dev"]:
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def api(self, method):
+        path = self.path.split("?", 1)[0].rstrip("/")
+        try:
+            return self.route(method, path)
+        except OverflowError:
+            return self.send_json(413, {"error": "That file is too big."})
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        except Exception as e:  # never leak internals
+            sys.stderr.write(f"error on {method} {path}: {e!r}\n")
+            return self.send_json(500, {"error": "Something went wrong on the server. Please try again."})
+
+    def route(self, method, path):
+        if not self.same_origin():
+            return self.send_json(403, {"error": "Blocked."})
+        if method == "POST" and path == "/admin-api/login":
+            return self.login()
+        s = self.session()
+        if not s:
+            return self.send_json(401, {"error": "Please sign in."})
+        if method != "GET" and self.headers.get("X-CV-CSRF") != s["csrf"]:
+            return self.send_json(403, {"error": "Session check failed. Reload the page."})
+        user = s["user"]
+        if method == "GET" and path == "/admin-api/me":
+            return self.send_json(200, {"user": user, "csrf": s["csrf"]})
+        if method == "POST" and path == "/admin-api/logout":
+            SESSIONS.pop(s["key"], None)
+            return self.send_json(200, {"ok": True}, self.cookie_for("", 0))
+        if method == "GET" and path == "/admin-api/content":
+            with LOCK:
+                return self.send_json(200, load_content())
+        if method == "PUT" and path == "/admin-api/content":
+            return self.save(user)
+        if method == "GET" and path == "/admin-api/history":
+            return self.send_json(200, {"items": history_list()})
+        if method == "POST" and path == "/admin-api/restore":
+            return self.restore(user)
+        if method == "GET" and path == "/admin-api/library":
+            return self.library()
+        if method == "POST" and path == "/admin-api/upload":
+            return self.upload(user)
+        self.send_json(404, {"error": "Not found"})
+
+    # ---- actions
+    def login(self):
+        ip = self.ip()
+        data = json.loads(self.body(4096) or b"{}")
+        name, pw = str(data.get("user", "")).strip(), str(data.get("password", ""))
+        if too_many("ip:" + ip) or too_many("u:" + name.lower()):
+            return self.send_json(429, {"error": "Too many attempts. Please wait 15 minutes and try again."})
+        users = read_json(CFG["data"] / "users.json", {})
+        rec = users.get(name.lower()) if USER_RE.match(name) else None
+        if not check_pw(rec, pw):
+            FAILS.setdefault("ip:" + ip, []).append(now())
+            FAILS.setdefault("u:" + name.lower(), []).append(now())
+            audit(name or "?", f"login failed from {ip}")
+            time.sleep(0.6)
+            return self.send_json(401, {"error": "Wrong name or password."})
+        token = secrets.token_urlsafe(32)
+        csrf = secrets.token_urlsafe(24)
+        SESSIONS[hashlib.sha256(token.encode()).hexdigest()] = {"user": rec.get("display", name), "csrf": csrf, "born": now(), "seen": now()}
+        audit(name, f"login from {ip}")
+        self.send_json(200, {"user": rec.get("display", name), "csrf": csrf}, self.cookie_for(token, SESSION_MAX))
+
+    def save(self, user):
+        body = json.loads(self.body(MAX_JSON))
+        text, img = validate(body)
+        with LOCK:
+            cur = load_content()
+            if body.get("rev") != cur["rev"]:
+                return self.send_json(409, {"error": "Someone else published changes while you were editing. Reload to see them, then make your change again.", "content": cur})
+            new = {"rev": cur["rev"] + 1, "text": text, "img": img}
+            t, i = summarize(cur, new)
+            publish(new)
+            snapshot(new, user, t, i)
+        audit(user, f"published rev {new['rev']} ({t} texts, {i} images)")
+        self.send_json(200, new)
+
+    def restore(self, user):
+        hid = str(json.loads(self.body(4096)).get("id", ""))
+        if not re.match(r"^[0-9]+-[0-9]+$", hid):
+            raise ValueError("Bad version.")
+        h = read_json(CFG["data"] / "history" / f"{hid}.json", None)
+        if not h:
+            raise ValueError("That version is no longer stored.")
+        text, img = validate(h)
+        with LOCK:
+            cur = load_content()
+            new = {"rev": cur["rev"] + 1, "text": text, "img": img}
+            t, i = summarize(cur, new)
+            publish(new)
+            snapshot(new, user + " (restored)", t, i)
+        audit(user, f"restored {hid} as rev {new['rev']}")
+        self.send_json(200, new)
+
+    def library(self):
+        def listing(folder):
+            d = CFG["site"] / folder
+            files = [p for p in d.glob("*") if p.is_file() and p.suffix.lower() in (".webp", ".jpg", ".jpeg", ".png", ".gif")] if d.is_dir() else []
+            return [f"{folder}/{p.name}" for p in sorted(files, key=lambda p: -p.stat().st_mtime)]
+        self.send_json(200, {"uploads": listing("uploads"), "photos": listing("photos")})
+
+    def upload(self, user):
+        data = self.body(MAX_IMAGE)
+        if len(data) < 200:
+            raise ValueError("That file looks empty.")
+        ext = next((e for sig, e in IMAGE_TYPES if data.startswith(sig)), None)
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            ext = "webp"
+        if not ext:
+            raise ValueError("Please choose a JPG, PNG or WebP photo.")
+        name = f"{secrets.token_hex(8)}.{ext}"
+        atomic_write(CFG["site"] / "uploads" / name, data)
+        audit(user, f"uploaded {name} ({len(data) // 1024} KB)")
+        self.send_json(200, {"src": f"uploads/{name}"})
+
+
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
+
+# ---------------------------------------------------------------- commands
+def users_file():
+    return CFG["data"] / "users.json"
+
+
+def ask_password(confirm=True):
+    pw = getpass.getpass("Password (at least 10 characters; nothing shows while you type): ")
+    if len(pw) < 10:
+        sys.exit("Too short. Nothing was changed.")
+    if confirm and getpass.getpass("Type it again: ") != pw:
+        sys.exit("The two passwords differ. Nothing was changed.")
+    return pw
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["serve", "adduser", "passwd", "deluser", "users"])
+    ap.add_argument("name", nargs="?")
+    ap.add_argument("--site", default=".", help="website folder (the Nginx web root)")
+    ap.add_argument("--data", required=True, help="private folder for users and history")
+    ap.add_argument("--port", type=int, default=8788)
+    ap.add_argument("--dev", action="store_true", help="local testing: also serve the website, allow http cookies")
+    ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--password-env", help="(testing) read the new password from this environment variable")
+    a = ap.parse_args()
+    CFG.update(site=Path(a.site).resolve(), data=Path(a.data).resolve(), dev=a.dev, verbose=a.verbose)
+    CFG["data"].mkdir(parents=True, exist_ok=True, mode=0o700)
+    users = read_json(users_file(), {})
+
+    if a.cmd in ("adduser", "passwd", "deluser") and not (a.name and USER_RE.match(a.name)):
+        sys.exit("Give a name of 2 to 32 letters or numbers, for example:  admin.py adduser maria --data ...")
+    key = (a.name or "").lower()
+    if a.cmd == "adduser":
+        if key in users:
+            sys.exit("That user already exists. Use passwd to change the password.")
+        pw = os.environ[a.password_env] if a.password_env else ask_password()
+        users[key] = {**hash_pw(pw), "display": a.name}
+        atomic_write(users_file(), json.dumps(users, indent=1), 0o600)
+        print(f"Added {a.name}.")
+    elif a.cmd == "passwd":
+        if key not in users:
+            sys.exit("No such user.")
+        users[key].update(hash_pw(os.environ[a.password_env] if a.password_env else ask_password()))
+        atomic_write(users_file(), json.dumps(users, indent=1), 0o600)
+        print(f"Password changed for {a.name}.")
+    elif a.cmd == "deluser":
+        if users.pop(key, None) is None:
+            sys.exit("No such user.")
+        atomic_write(users_file(), json.dumps(users, indent=1), 0o600)
+        print(f"Removed {a.name}.")
+    elif a.cmd == "users":
+        print("\n".join(sorted(u.get("display", k) for k, u in users.items())) or "(no users yet)")
+    else:
+        if not users:
+            print("Note: no staff users yet. Add one with:  admin.py adduser NAME --data ...", file=sys.stderr)
+        # make sure the public script exists so pages never request a missing file
+        with LOCK:
+            if not content_path().exists():
+                publish(load_content())
+        (CFG["site"] / "uploads").mkdir(exist_ok=True)
+        srv = Server(("127.0.0.1", a.port), Handler)
+        print(f"Admin service on http://127.0.0.1:{a.port}  site={CFG['site']}  data={CFG['data']}", flush=True)
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

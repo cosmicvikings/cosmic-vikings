@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Site editor | Cosmic Vikings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="admin.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<!-- Sign in -->
+<main id="login" class="login" hidden>
+  <form class="lcard" id="loginForm" autocomplete="on">
+    <p class="brand"><span class="star" aria-hidden="true"></span><span class="bt"><b>Cosmic Vikings</b><i>Site editor</i></span></p>
+    <h1>Sign in</h1>
+    <p class="sub">Change the words and photos on the website. Nothing goes live until you press Publish.</p>
+    <label>Your name<input id="lUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Password<input id="lPass" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lErr" role="alert"></p>
+    <button class="btn big" type="submit" id="lBtn">Sign in</button>
+  </form>
+</main>
+
+<!-- Editor -->
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <p class="brand"><span class="star" aria-hidden="true"></span><span class="bt"><b>Cosmic Vikings</b><i>Site editor</i></span></p>
+    <div class="bar-mid">
+      <select id="pageSel" aria-label="Page to edit"></select>
+      <span id="state" class="state" role="status"></span>
+    </div>
+    <div class="bar-end">
+      <a class="link" id="viewSite" href="../" target="_blank" rel="noopener">View site</a>
+      <button class="btn ghost" id="histBtn" type="button">History</button>
+      <button class="btn ghost" id="discardBtn" type="button" disabled>Discard changes</button>
+      <button class="btn" id="pubBtn" type="button" disabled>Publish</button>
+      <button class="link" id="outBtn" type="button"><span id="who"></span> · Sign out</button>
+    </div>
+  </header>
+
+  <div class="work">
+    <aside class="side" id="side">
+      <div class="tip">
+        <b>How it works.</b> Click any text or photo in the preview, or find it in the list below. Change it, check the preview, then press <b>Publish</b>.
+      </div>
+      <input id="search" class="search" type="search" placeholder="Search this page for a word…" aria-label="Search this page">
+      <div id="fields" aria-live="polite"></div>
+    </aside>
+    <section class="pane" aria-label="Preview">
+      <div class="pane-top">
+        <span>Preview</span>
+        <div class="seg" role="group" aria-label="Preview size">
+          <button type="button" data-w="100%" class="on">Computer</button>
+          <button type="button" data-w="390px">Phone</button>
+        </div>
+      </div>
+      <div class="frame-wrap"><iframe id="frame" title="Preview of the page" src="about:blank"></iframe></div>
+    </section>
+  </div>
+</div>
+
+<!-- History -->
+<dialog id="histDlg" class="dlg">
+  <div class="dhead"><h2>Earlier versions</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <p class="sub">Every Publish is saved. Restoring one puts the site back exactly as it was, and itself becomes a new version, so nothing is ever lost.</p>
+  <ul id="histList" class="hist"></ul>
+</dialog>
+
+<!-- Photo library -->
+<dialog id="libDlg" class="dlg wide">
+  <div class="dhead"><h2>Choose a photo</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div id="libBody" class="lib"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>

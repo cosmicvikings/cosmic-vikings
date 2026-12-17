@@ -1,0 +1,6 @@
+
+.admin-data/
+/content/
+/uploads/
+__pycache__/
+*.pyc
