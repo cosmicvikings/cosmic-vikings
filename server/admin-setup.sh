@@ -76,6 +76,14 @@ location /admin-api/ {
     proxy_read_timeout 30s;
     add_header Strict-Transport-Security "max-age=31536000" always;
 }
+location = /api/chat {
+    limit_except POST { deny all; }
+    client_max_body_size 8k;
+    proxy_pass http://127.0.0.1:8788;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_read_timeout 70s;
+}
 location /admin/ {
     add_header Cache-Control "no-store" always;
     add_header Strict-Transport-Security "max-age=31536000" always;
@@ -139,4 +147,5 @@ if [ "$(sudo -u www-data python3 "$APP/admin.py" users --data "$DATA")" = "(no u
 fi
 echo
 echo "DONE. Open https://cosmicvikings.com/admin/ and sign in."
+echo "To switch the chat on: Chat settings -> paste the Langflow API key -> Save and test connection -> tick \"Show the chat\" -> Save."
 echo "Add more staff any time:  sudo -u www-data python3 $APP/admin.py adduser NAME --data $DATA"

@@ -44,6 +44,38 @@
 
   apply(window.CV_CONTENT);
 
+  /* "Under construction" notice, switched on and off in the admin (Website status).
+     Never shown inside the admin preview, nor in a tab opened with ?cvstaff. */
+  (function () {
+    var m = window.CV_CONTENT && window.CV_CONTENT.maint;
+    var inPreview = window.parent !== window && /[?&]cvpreview\b/.test(location.search);
+    var force = inPreview && /[?&]cvnotice\b/.test(location.search);      /* the small preview inside Website status */
+    if (!m || (!m.on && !force)) return;
+    var staff = false;
+    try { if (/[?&]cvstaff\b/.test(location.search)) sessionStorage.setItem("cv-staff", "1"); staff = sessionStorage.getItem("cv-staff") === "1"; } catch (e) {}
+    if (!force && (inPreview || staff)) return;
+    function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+    function build() {
+      var cfg = window.CV_CONFIG || {}, wa = String(cfg.whatsapp || "").replace(/\D/g, ""), mail = cfg.email || "";
+      var o = el("section", "cv-maint"); o.setAttribute("role", "alert");
+      var box = el("div", "cv-maint-in");
+      var brand = el("div", "cv-maint-brand"); brand.append(el("b", "", "Cosmic Vikings"), el("span", "", "Restaurants Management, Dubai"));
+      box.append(brand, el("h1", "", m.title || "We are updating our website"));
+      var msg = el("div", "cv-maint-msg");
+      function fill(text) { msg.replaceChildren(); String(text || "").split("\n").forEach(function (line) { if (line.trim()) msg.append(el("p", "", line)); }); }
+      fill(m.message); box.append(msg);
+      window.__cvNotice = function (t, x) { box.querySelector("h1").textContent = t || ""; fill(x); };
+      var acts = el("div", "cv-maint-acts");
+      if (wa) { var a = el("a", "btn big", "Message us on WhatsApp"); a.href = "https://wa.me/" + wa; a.rel = "noopener"; acts.append(a); }
+      if (mail) { var b = el("a", "btn big ghost", mail); b.href = "mailto:" + mail; acts.append(b); }
+      box.append(acts); o.append(box);
+      document.documentElement.classList.add("cv-maint-on");
+      document.body.append(o);
+      Array.prototype.forEach.call(document.body.children, function (n) { if (n !== o && n.tagName !== "SCRIPT") n.inert = true; });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();   /* after config.js has loaded */
+  })();
+
   /* Live preview inside the admin area */
   if (window.parent === window || !/[?&]cvpreview\b/.test(location.search)) return;
   var st = document.createElement("style");
@@ -54,6 +86,7 @@
   window.addEventListener("message", function (ev) {
     if (ev.origin !== location.origin || !ev.data) return;
     if (ev.data.type === "cv-preview") apply(ev.data.content);
+    if (ev.data.type === "cv-notice" && window.__cvNotice) window.__cvNotice(String(ev.data.title || ""), String(ev.data.message || ""));
     if (ev.data.type === "cv-focus") {
       document.querySelectorAll(".cv-focus").forEach(function (n) { n.classList.remove("cv-focus"); });
       var el = document.querySelector('[data-e="' + ev.data.key + '"],[data-i="' + ev.data.key + '"]');
@@ -61,6 +94,8 @@
     }
   });
   document.addEventListener("click", function (ev) {
+    /* let staff try the chat in the preview; links inside it must not navigate the preview away */
+    if (ev.target.closest && ev.target.closest("#cvchat, .chat-fab")) { if (ev.target.closest("a")) ev.preventDefault(); return; }
     ev.preventDefault();
     ev.stopPropagation();
     var el = ev.target.closest("[data-e],[data-i]");

@@ -73,6 +73,7 @@
 
   function start() {
     $("login").hidden = true; $("app").hidden = false; $("who").textContent = user;
+    api("GET", "maintenance").then(drawMt).catch(function () {});
     api("GET", "content").then(function (c) {
       server = c; draft = { text: clone(c.text), img: clone(c.img) };
       var sel = $("pageSel");
@@ -242,6 +243,12 @@
   $("search").addEventListener("input", applySearch);
 
   /* ---------------------------------------------------------------- preview */
+  /* after chat or status settings change: refresh the cached public script, then reload the preview so it shows the new state */
+  function reloadPreview() {
+    return fetch("../content/site.js", { cache: "reload" }).catch(function () {}).then(function () {
+      frameReady = false; frame.src = "../" + page + "?cvpreview&_=" + Date.now();
+    });
+  }
   function toFrame(msg) { if (frame.contentWindow && frameReady) frame.contentWindow.postMessage(msg, location.origin); }
   function sendDraft() { toFrame({ type: "cv-preview", content: { text: draft.text, img: draft.img } }); }
   window.addEventListener("message", function (ev) {
@@ -380,6 +387,96 @@
     api("POST", "password", { current: $("pwCur").value, new: a }).then(function () {
       $("pwDlg").close(); $("pwForm").reset(); toast("Password changed.");
     }).catch(function (e) { err.textContent = e.message; }).then(function () { $("pwSave").disabled = false; });
+  });
+
+  /* ---------------------------------------------------------------- website status */
+  function drawMt(m) {
+    $("mOn").checked = !!m.on; $("mTitle").value = m.title || ""; $("mMsg").value = m.message || "";
+    $("mtBtn").classList.toggle("alert", !!m.on); $("mtBtn").textContent = m.on ? "Website: UNDER CONSTRUCTION" : "Website status";
+  }
+  function pushNotice() { var f = $("mFrame").contentWindow; if (f) f.postMessage({ type: "cv-notice", title: $("mTitle").value, message: $("mMsg").value }, location.origin); }
+  $("mTitle").addEventListener("input", pushNotice); $("mMsg").addEventListener("input", pushNotice);
+  $("mFrame").addEventListener("load", pushNotice);
+  $("mtBtn").addEventListener("click", function () {
+    $("mErr").textContent = ""; $("mtDlg").showModal();
+    $("mFrame").src = "../index.html?cvpreview&cvnotice&_=" + Date.now();
+    api("GET", "maintenance").then(function (m) { drawMt(m); pushNotice(); }).catch(function (e) { $("mErr").textContent = e.message; });
+  });
+  $("mtForm").addEventListener("submit", function (ev) {
+    ev.preventDefault(); $("mSave").disabled = true; $("mErr").textContent = "";
+    api("PUT", "maintenance", { on: $("mOn").checked, title: $("mTitle").value, message: $("mMsg").value }).then(function (m) {
+      drawMt(m); $("mtDlg").close(); reloadPreview();
+      toast(m.on ? "The website now shows the under-construction notice to visitors." : "The website is open to visitors.");
+    }).catch(function (e) { $("mErr").textContent = e.message; }).then(function () { $("mSave").disabled = false; });
+  });
+
+  /* ---------------------------------------------------------------- chat settings */
+  var keyState = { saved: false, remove: false };
+  var IC = {
+    bubble: "M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.5 21l3.6-1.6c1.2.4 2.5.6 3.9.6 5.5 0 10-3.9 10-8.7S17.5 3 12 3zm-4 9.5a1.3 1.3 0 110-2.6 1.3 1.3 0 010 2.6zm4 0a1.3 1.3 0 110-2.6 1.3 1.3 0 010 2.6zm4 0a1.3 1.3 0 110-2.6 1.3 1.3 0 010 2.6z",
+    sparkle: "M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z",
+    headset: "M12 1a9 9 0 00-9 9v7a3 3 0 003 3h3v-8H5v-2a7 7 0 0114 0v2h-4v8h4v1h-6v2h6a3 3 0 003-3V10a9 9 0 00-9-9z",
+    help: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"
+  };
+  function svg(path) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="' + path + '"/></svg>'; }
+  document.querySelectorAll("[data-ic]").forEach(function (e) { e.innerHTML = svg(IC[e.getAttribute("data-ic")]); });
+  function curIcon() { var r = document.querySelector('input[name="cIcon"]:checked'); return r ? r.value : "bubble"; }
+  function drawPrev() {
+    var p = $("cPrev"); p.style.background = $("cColor").value; p.style.color = $("cIconColor").value; p.innerHTML = svg(IC[curIcon()]);
+    document.querySelectorAll(".icons span").forEach(function (e) { e.style.color = $("cIconColor").value; e.style.background = $("cColor").value; });
+  }
+  document.querySelectorAll('input[name="cIcon"]').forEach(function (r) { r.addEventListener("change", drawPrev); });
+  $("cColor").addEventListener("input", drawPrev); $("cIconColor").addEventListener("input", drawPrev);
+  $("cLookReset").addEventListener("click", function () {
+    $("cColor").value = "#f3efe6"; $("cIconColor").value = "#f4436c";
+    document.querySelector('input[name="cIcon"][value="bubble"]').checked = true; drawPrev();
+  });
+  function showSettings(d) {
+    var c = d.chat;
+    var ico = document.querySelector('input[name="cIcon"][value="' + (c.icon || "bubble") + '"]'); if (ico) ico.checked = true;
+    $("cColor").value = c.color || "#f3efe6"; $("cIconColor").value = c.iconColor || "#f4436c"; drawPrev();
+    $("cOn").checked = !!c.enabled; $("cUrl").value = c.runUrl || ""; $("cKey").value = "";
+    $("cName").value = c.name || ""; $("cGreet").value = c.greeting || ""; $("cSug").value = (c.suggestions || []).join("\n");
+    $("cLimit").value = c.dailyLimit || 500;
+    $("cUsed").textContent = "(used today: " + (d.usedToday || 0) + ")";
+    keyState = { saved: !!d.keySaved, remove: false };
+    drawKey(d.keyHint);
+  }
+  function drawKey(hint) {
+    var st = $("cKeyState");
+    if (keyState.remove) st.textContent = "The saved key will be removed when you press Save.";
+    else if (keyState.saved) st.textContent = "A key is saved" + (hint ? " (ends in " + hint + ")" : "") + ". Leave the box empty to keep it, or paste a new one to replace it.";
+    else st.textContent = "No key saved yet. Paste the key from Langflow.";
+    $("cKeyDel").hidden = !keyState.saved || keyState.remove;
+  }
+  $("cKeyDel").addEventListener("click", function () { keyState.remove = true; $("cKey").value = ""; drawKey(); });
+  $("chatBtn").addEventListener("click", function () {
+    $("cErr").textContent = ""; $("cRes").hidden = true; $("chatDlg").showModal();
+    api("GET", "settings").then(showSettings).catch(function (e) { $("cErr").textContent = e.message; });
+  });
+  function lock(on) { $("chatForm").inert = on; }
+  function saveChat() {
+    lock(true);
+    var sug = $("cSug").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    $("cErr").textContent = "";
+    return api("PUT", "settings", {
+      chat: { enabled: $("cOn").checked, runUrl: $("cUrl").value.trim(), name: $("cName").value, greeting: $("cGreet").value, suggestions: sug, dailyLimit: +$("cLimit").value || 500, icon: curIcon(), color: $("cColor").value, iconColor: $("cIconColor").value },
+      apiKey: $("cKey").value.trim(), clearKey: keyState.remove
+    }).then(function (d) { showSettings(d); lock(false); return d; }, function (e) { lock(false); throw e; });
+  }
+  $("chatForm").addEventListener("submit", function (ev) {
+    ev.preventDefault(); $("cRes").hidden = true; $("cSave").disabled = true;
+    saveChat().then(function () { $("chatDlg").close(); reloadPreview(); toast("Chat settings saved. They are live on the website now."); })
+      .catch(function (e) { $("cErr").textContent = e.message; $("cErr").scrollIntoView({ block: "center" }); }).then(function () { $("cSave").disabled = false; });
+  });
+  $("cTest").addEventListener("click", function () {
+    var btn = this, res = $("cRes"); btn.disabled = true; btn.textContent = "Testing…"; res.hidden = true;
+    saveChat().then(function (d) { reloadPreview(); return api("POST", "chat-test", {}); }).then(function (r) {
+      res.hidden = false;
+      if (r.ok) { res.className = "cres ok"; res.textContent = "It works (" + r.ms + " ms). The assistant answered:\n\n" + r.reply; }
+      else { res.className = "cres bad"; res.textContent = r.error; }
+    }).catch(function (e) { $("cErr").textContent = e.message; $("cErr").scrollIntoView({ block: "center" }); })
+      .then(function () { btn.disabled = false; btn.textContent = "Save and test connection"; });
   });
 
   /* ---------------------------------------------------------------- go */

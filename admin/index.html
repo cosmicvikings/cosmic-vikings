@@ -36,6 +36,8 @@
     </div>
     <div class="bar-end">
       <a class="link" id="viewSite" href="../" target="_blank" rel="noopener">View site</a>
+      <button class="btn ghost" id="mtBtn" type="button">Website status</button>
+      <button class="btn ghost" id="chatBtn" type="button">Chat settings</button>
       <button class="btn ghost" id="histBtn" type="button">History</button>
       <button class="btn ghost" id="discardBtn" type="button" disabled>Discard changes</button>
       <button class="btn" id="pubBtn" type="button" disabled>Publish</button>
@@ -70,6 +72,62 @@
   <div class="dhead"><h2>Earlier versions</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
   <p class="sub">Every Publish is saved. Restoring one puts the site back exactly as it was, and itself becomes a new version, so nothing is ever lost.</p>
   <ul id="histList" class="hist"></ul>
+</dialog>
+
+<!-- Website status (under construction) -->
+<dialog id="mtDlg" class="dlg set">
+  <form id="mtForm" class="pwf" autocomplete="off">
+    <div class="dhead"><h2>Website status</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <p class="sub">Switch this on while the website is being worked on. Visitors then see a clear notice with your WhatsApp and email instead of the pages, and the chat is hidden. Staff can still edit and preview here. Switch it off to open the website again.</p>
+    <label class="sw"><input type="checkbox" id="mOn"><span><b>Show "under construction" to visitors</b></span></label>
+    <label>Title<input id="mTitle" maxlength="80"></label>
+    <label>Message<textarea id="mMsg" rows="4" maxlength="600"></textarea></label>
+    <p class="hint">What visitors will see (updates as you type):</p>
+    <iframe id="mFrame" class="mframe" title="Preview of the under-construction notice" tabindex="-1"></iframe>
+    <p class="hint">To look at the real website while the notice is on, add <b>?cvstaff</b> to the address (this browser tab only).</p>
+    <p class="err" id="mErr" role="alert"></p>
+    <div class="dact"><button class="btn ghost" type="button" data-close>Close</button><button class="btn" type="submit" id="mSave">Save</button></div>
+  </form>
+</dialog>
+
+<!-- Chat settings -->
+<dialog id="chatDlg" class="dlg set">
+  <form id="chatForm" class="pwf" autocomplete="off">
+    <div class="dhead"><h2>Chat assistant</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <p class="sub">Visitors get a "Chat with us" button. It answers common questions (opening hours, places, menus, bookings, events) from the website's own facts, and hands anything else to your team on WhatsApp or email. Nothing is sent to an outside service.</p>
+    <label class="sw"><input type="checkbox" id="cOn"><span>Show the chat on the website</span></label>
+    <fieldset class="look">
+      <legend>Chat button look</legend>
+      <div class="icons" role="radiogroup" aria-label="Icon">
+        <label><input type="radio" name="cIcon" value="bubble"><span data-ic="bubble"></span><em>Chat</em></label>
+        <label><input type="radio" name="cIcon" value="sparkle"><span data-ic="sparkle"></span><em>Sparkle</em></label>
+        <label><input type="radio" name="cIcon" value="headset"><span data-ic="headset"></span><em>Help desk</em></label>
+        <label><input type="radio" name="cIcon" value="help"><span data-ic="help"></span><em>Question</em></label>
+      </div>
+      <div class="cols">
+        <label>Button colour<input type="color" id="cColor"></label>
+        <label>Icon colour<input type="color" id="cIconColor"></label>
+        <div class="pv"><span id="cPrev"></span><button type="button" class="link" id="cLookReset">Back to default</button></div>
+      </div>
+    </fieldset>
+    <label>Assistant name<input id="cName" maxlength="40"></label>
+    <label>First message visitors see<textarea id="cGreet" rows="2" maxlength="400"></textarea></label>
+    <label>Suggested questions <span class="hint">(one per line, up to 4)</span><textarea id="cSug" rows="4"></textarea></label>
+    <details class="adv">
+      <summary>Optional: connect an AI service (Langflow)</summary>
+      <p class="hint">Leave this empty to use the built-in answers. If you fill it in, questions go to your AI first, and the built-in answers take over whenever it is unavailable. The key stays on the server and is never shown again.</p>
+      <label>Langflow address<input id="cUrl" type="url" inputmode="url" spellcheck="false" placeholder="https://flow.example.com/api/v1/run/…"></label>
+      <div class="keybox">
+        <label>API key<input id="cKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a key here"></label>
+        <p class="hint" id="cKeyState"></p>
+        <button class="link" id="cKeyDel" type="button" hidden>Remove the saved key</button>
+      </div>
+      <label>Most AI messages per day for the whole site <span class="hint" id="cUsed"></span><input id="cLimit" type="number" min="10" max="5000" step="10"></label>
+    </details>
+    <p class="err" id="cErr" role="alert"></p>
+    <p class="cres" id="cRes" role="status" hidden></p>
+    <div class="dact"><button class="btn ghost" type="button" data-close>Close</button><button class="btn ghost" type="button" id="cTest">Save and test connection</button><button class="btn" type="submit" id="cSave">Save</button></div>
+  </form>
 </dialog>
 
 <!-- Change password -->

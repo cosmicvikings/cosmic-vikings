@@ -11,21 +11,27 @@ Local testing:     admin.py serve --site . --data ./.admin-data --dev --port 812
 What it writes (and nothing else):
   <site>/content/site.js   the published edits, loaded by every page
   <site>/uploads/*         images staff uploaded
-  <data>/...               users, version history, activity log (not web-visible)
+  <data>/...               users, version history, activity log, chat settings and the
+                           Langflow API key (never web-visible, the key is never sent to any browser)
 """
 import argparse
 import getpass
 import hashlib
 import hmac
 import http.server
+import ipaddress
 import json
 import os
 import re
 import secrets
+import socket
 import socketserver
 import sys
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 MAX_JSON = 1_000_000
@@ -43,6 +49,23 @@ LOCK = threading.Lock()
 SESSIONS = {}          # sha256(token) -> dict(user, csrf, born, seen)
 FAILS = {}             # ip or user -> [timestamps]
 CFG = {}
+CHAT_RATE = {}         # visitor ip -> request timestamps
+CHAT_DAY = {"day": "", "n": 0}
+CHAT_LOCK = threading.Lock()
+CHAT_SLOTS = threading.BoundedSemaphore(6)   # at most 6 questions waiting on Langflow at once
+DEFAULT_CHAT = {
+    "enabled": False,
+    "runUrl": "",
+    "name": "Cosmic assistant",
+    "greeting": "Hi! I can help with opening hours, menus and bookings. What would you like to know?",
+    "suggestions": ["Opening hours", "Where are you?", "Menus", "Book a table"],
+    "dailyLimit": 500,
+    "icon": "bubble",
+    "color": "#f3efe6",
+    "iconColor": "#f4436c",
+}
+CHAT_ICONS = ("bubble", "sparkle", "headset", "help")
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 # ---------------------------------------------------------------- helpers
@@ -109,7 +132,7 @@ def load_content():
 def publish(content):
     """Write the data file and the public script. Caller holds LOCK."""
     atomic_write(CFG["data"] / "content.json", json.dumps(content, ensure_ascii=False, indent=1), 0o600)
-    public = {"text": content["text"], "img": content["img"]}
+    public = {"text": content["text"], "img": content["img"], "chat": public_chat(), "maint": public_maint()}
     js = json.dumps(public, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
     atomic_write(content_path(), f"/* written by the admin area: do not edit by hand */\nwindow.CV_CONTENT={js};\n")
 
@@ -164,6 +187,231 @@ def history_list():
         if h:
             out.append({k: h.get(k) for k in ("id", "ts", "user", "texts", "images")})
     return out
+
+
+# ---------------------------------------------------------------- chat settings and relay
+def settings_path():
+    return CFG["data"] / "settings.json"
+
+
+def key_path():
+    return CFG["data"] / "langflow.key"
+
+
+def load_chat():
+    c = dict(DEFAULT_CHAT)
+    c.update((read_json(settings_path(), {}) or {}).get("chat", {}))
+    return c
+
+
+DEFAULT_MAINT = {
+    "on": False,
+    "title": "We are updating our website",
+    "message": "Our website is getting a refresh and will be back shortly. In the meantime you can reach the team on WhatsApp or by email.",
+}
+
+
+def maint_path():
+    return CFG["data"] / "maintenance.json"
+
+
+def load_maint():
+    m = dict(DEFAULT_MAINT)
+    m.update(read_json(maint_path(), {}) or {})
+    m["on"] = bool(m.get("on"))
+    return m
+
+
+def public_maint():
+    m = load_maint()
+    return {"on": m["on"], "title": m["title"], "message": m["message"]}
+
+
+def validate_maint(body):
+    title = CTRL_RE.sub("", str(body.get("title", "")).strip())
+    message = CTRL_RE.sub("", str(body.get("message", "")).strip().replace("\r\n", "\n"))
+    if not title or len(title) > 80:
+        raise ValueError("Give the notice a short title (up to 80 characters).")
+    if not message or len(message) > 600:
+        raise ValueError("Write a short message (up to 600 characters).")
+    return {"on": bool(body.get("on")), "title": title, "message": message}
+
+
+def read_key():
+    try:
+        return key_path().read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def public_chat():
+    """The only chat facts a visitor's browser ever receives: no URL, no key."""
+    c = load_chat()
+    if not c["enabled"]:
+        return {"enabled": False}
+    # "ai" only says whether the optional Langflow connection is ready; without it the page answers by itself
+    return {"enabled": True, "ai": bool(c["runUrl"] and read_key()), "name": c["name"], "greeting": c["greeting"], "suggestions": c["suggestions"],
+            "icon": c["icon"], "color": c["color"], "iconColor": c["iconColor"]}
+
+
+def check_url(url):
+    """Only https to a public address (http://127.0.0.1 is allowed in --dev for local testing)."""
+    u = urllib.parse.urlparse(url)
+    if u.username or u.password or not u.hostname:
+        raise ValueError("The Langflow address looks wrong.")
+    if u.scheme == "http" and CFG["dev"] and u.hostname in ("127.0.0.1", "localhost"):
+        return
+    if u.scheme != "https":
+        raise ValueError("The Langflow address must start with https://")
+    try:
+        infos = socket.getaddrinfo(u.hostname, u.port or 443, proto=socket.IPPROTO_TCP)
+    except OSError:
+        raise ValueError("That Langflow address could not be found.")
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        inner = ip
+        if ip.version == 6 and ip.ipv4_mapped:
+            inner = ip.ipv4_mapped
+        elif ip in ipaddress.ip_network("64:ff9b::/96"):      # NAT64: the real address is in the last 32 bits
+            inner = ipaddress.ip_address(int(ip) & 0xFFFFFFFF)
+        if not (ip.is_global and inner.is_global) or ip.is_multicast:
+            raise ValueError("The Langflow address must be a public website address.")
+
+
+def clean_key(raw):
+    """People paste keys from terminals, curl commands and web pages. Tidy the paste instead of refusing it:
+    drop a leading 'x-api-key:' label, quote marks, spaces, line breaks and invisible characters."""
+    k = str(raw or "")
+    k = re.sub(r"[\u200b-\u200f\u2028-\u202f\u2060\ufeff\u00a0]", "", k)
+    k = re.sub(r"^\s*(?:--header\s+)?[\"']?\s*x-api-key\s*[:=]\s*", "", k, flags=re.I)
+    k = re.sub(r"[\s\"'`\u2018\u2019\u201c\u201d]", "", k)
+    if not k:
+        return ""
+    if len(k) > 500:
+        raise ValueError("That is too long to be an API key. Paste only the key itself.")
+    if not re.fullmatch(r"[\x21-\x7e]+", k):
+        raise ValueError("The API key contains characters that a key cannot have. Copy it again from Langflow.")
+    return k
+
+
+def validate_chat(body):
+    c = body.get("chat")
+    if not isinstance(c, dict):
+        raise ValueError("Bad settings.")
+    out = {}
+    out["enabled"] = bool(c.get("enabled"))
+    url = str(c.get("runUrl", "")).strip().split("?", 1)[0].rstrip("/")
+    if url:
+        if len(url) > 400:
+            raise ValueError("The Langflow address is too long.")
+        check_url(url)
+    out["runUrl"] = url
+    name = CTRL_RE.sub("", str(c.get("name", "")).strip())
+    greeting = CTRL_RE.sub("", str(c.get("greeting", "")).strip().replace("\r\n", "\n"))
+    if not name or len(name) > 40:
+        raise ValueError("Give the assistant a name of up to 40 characters.")
+    if not greeting or len(greeting) > 400:
+        raise ValueError("The greeting must be 1 to 400 characters.")
+    out["name"], out["greeting"] = name, greeting
+    out["icon"] = str(c.get("icon", "bubble"))
+    if out["icon"] not in CHAT_ICONS:
+        raise ValueError("Pick one of the icons shown.")
+    for k, label in (("color", "button"), ("iconColor", "icon")):
+        v = str(c.get(k, DEFAULT_CHAT[k])).strip()
+        if not HEX_RE.match(v):
+            raise ValueError(f"The {label} colour is not valid. Use the colour picker.")
+        out[k] = v.lower()
+    sug = c.get("suggestions", [])
+    if not isinstance(sug, list) or len(sug) > 4:
+        raise ValueError("Use up to 4 suggested questions.")
+    out["suggestions"] = [CTRL_RE.sub("", str(x).strip())[:60] for x in sug if str(x).strip()]
+    try:
+        out["dailyLimit"] = max(10, min(5000, int(c.get("dailyLimit", 500))))
+    except (TypeError, ValueError):
+        raise ValueError("The daily limit must be a number.")
+    key = clean_key(body.get("apiKey"))               # empty = leave the saved key as it is
+    will_have_key = bool(key) or (bool(read_key()) and not body.get("clearKey"))
+    return out, key
+
+
+EXTRACT_PATHS = [
+    ("outputs", 0, "outputs", 0, "results", "message", "text"),
+    ("outputs", 0, "outputs", 0, "results", "message", "data", "text"),
+    ("outputs", 0, "outputs", 0, "outputs", "message", "message"),
+    ("outputs", 0, "outputs", 0, "artifacts", "message"),
+    ("outputs", 0, "outputs", 0, "messages", 0, "message"),
+]
+
+
+def extract_reply(j):
+    for path in EXTRACT_PATHS:
+        cur = j
+        try:
+            for step in path:
+                cur = cur[step]
+        except (KeyError, IndexError, TypeError):
+            continue
+        if isinstance(cur, str) and cur.strip():
+            return cur.strip()
+    return None
+
+
+def ask_langflow(message, session):
+    """Returns (reply, None) or (None, reason). The key is read here and goes nowhere else."""
+    c, key = load_chat(), read_key()
+    if not c["runUrl"] or not key:
+        return None, "Chat is not set up yet (address or API key missing)."
+    try:
+        check_url(c["runUrl"])
+    except ValueError as e:
+        return None, str(e)
+    payload = json.dumps({"output_type": "chat", "input_type": "chat", "input_value": message, "session_id": session}).encode()
+    req = urllib.request.Request(c["runUrl"] + "?stream=false", data=payload, method="POST", headers={
+        "Content-Type": "application/json", "x-api-key": key, "User-Agent": "cosmicvikings-chat/1"})
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r:
+            raw = r.read(1_000_000)
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read(400).decode("utf-8", "replace")
+        except OSError:
+            body = ""
+        if e.code in (401, 403) and body.lstrip().lower().startswith("<"):
+            return None, ("A web gateway in front of Langflow (nginx / sign-in page) blocked the call before Langflow saw the key. "
+                          "This is not a key problem. Ask whoever runs that Langflow server to let the path /api/v1/run/ through the gateway.")
+        hint = {401: "Langflow refused the API key (401).", 403: "Langflow refused the API key (403).", 404: "Langflow could not find that flow (404). Check the address.",
+                422: "Langflow did not accept the request (422). Check the flow.", 429: "Langflow says too many requests (429)."}.get(e.code, f"Langflow answered with an error ({e.code}).")
+        return None, hint
+    except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as e:
+        return None, "Could not reach Langflow (it may be down or slow)."
+    try:
+        reply = extract_reply(json.loads(raw.decode("utf-8", "replace")))
+    except ValueError:
+        reply = None
+    if not reply:
+        return None, "Langflow answered, but in a shape this site does not understand."
+    return reply[:4000], None
+
+
+def chat_allowed(ip, limit):
+    """Per-visitor and whole-site limits. Returns an error text or None."""
+    t = now()
+    day = time.strftime("%Y-%m-%d")
+    with CHAT_LOCK:
+        hits = [x for x in CHAT_RATE.get(ip, []) if t - x < 3600]
+        if len([x for x in hits if t - x < 60]) >= 10 or len(hits) >= 60:
+            CHAT_RATE[ip] = hits
+            return "You are sending messages very quickly. Please wait a minute."
+        if CHAT_DAY["day"] != day:
+            CHAT_DAY.update(day=day, n=0)
+        if CHAT_DAY["n"] >= limit:
+            return "The assistant has reached its limit for today. Please use WhatsApp, and we will help you there."
+        hits.append(t)
+        CHAT_RATE[ip] = hits
+        CHAT_DAY["n"] += 1
+        if len(CHAT_RATE) > 5000:
+            CHAT_RATE.clear()
+    return None
 
 
 # ---------------------------------------------------------------- http
@@ -271,6 +519,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(403, {"error": "Blocked."})
         if method == "POST" and path == "/admin-api/login":
             return self.login()
+        if method == "POST" and path == "/api/chat":
+            return self.chat_public()
         s = self.session()
         if not s:
             return self.send_json(401, {"error": "Please sign in."})
@@ -289,6 +539,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.save(user)
         if method == "GET" and path == "/admin-api/history":
             return self.send_json(200, {"items": history_list()})
+        if method == "GET" and path == "/admin-api/settings":
+            return self.settings_get()
+        if method == "PUT" and path == "/admin-api/settings":
+            return self.settings_put(user)
+        if method == "GET" and path == "/admin-api/maintenance":
+            return self.send_json(200, load_maint())
+        if method == "PUT" and path == "/admin-api/maintenance":
+            return self.maint_put(user)
+        if method == "POST" and path == "/admin-api/chat-test":
+            return self.chat_test(user)
         if method == "POST" and path == "/admin-api/password":
             return self.change_password(s)
         if method == "POST" and path == "/admin-api/restore":
@@ -384,6 +644,72 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             SESSIONS.pop(k, None)
         audit(s["user"], "changed own password")
         self.send_json(200, {"ok": True})
+
+    def settings_view(self):
+        c = load_chat()
+        key = read_key()
+        with CHAT_LOCK:
+            used = CHAT_DAY["n"] if CHAT_DAY["day"] == time.strftime("%Y-%m-%d") else 0
+        return {"chat": c, "keySaved": bool(key), "keyHint": key[-4:] if len(key) >= 12 else "", "usedToday": used}
+
+    def settings_get(self):
+        self.send_json(200, self.settings_view())
+
+    def settings_put(self, user):
+        body = json.loads(self.body(MAX_JSON))
+        chat, key = validate_chat(body)
+        clear = bool(body.get("clearKey"))
+        with LOCK:
+            atomic_write(settings_path(), json.dumps({"chat": chat}, indent=1), 0o600)
+            if clear:
+                key_path().unlink(missing_ok=True)
+            elif key:
+                atomic_write(key_path(), key, 0o600)
+            publish(load_content())
+        audit(user, f"chat settings saved (chat {'on' if chat['enabled'] else 'off'}" + (", API key replaced" if key and not clear else "") + (", API key removed" if clear else "") + ")")
+        self.send_json(200, self.settings_view())
+
+    def maint_put(self, user):
+        m = validate_maint(json.loads(self.body(MAX_JSON)))
+        with LOCK:
+            atomic_write(maint_path(), json.dumps(m, indent=1), 0o600)
+            publish(load_content())
+        audit(user, "website notice " + ("SWITCHED ON (visitors see the under-construction page)" if m["on"] else "switched off (website is open)"))
+        self.send_json(200, m)
+
+    def chat_test(self, user):
+        t0 = time.time()
+        reply, err = ask_langflow("hello", "cv-admin-test-" + secrets.token_hex(6))
+        audit(user, "chat test " + ("worked" if reply else "failed: " + err))
+        if err:
+            return self.send_json(200, {"ok": False, "error": err})
+        self.send_json(200, {"ok": True, "reply": reply[:600], "ms": int((time.time() - t0) * 1000)})
+
+    def chat_public(self):
+        data = json.loads(self.body(4096) or b"{}")
+        msg = CTRL_RE.sub("", str(data.get("message", ""))).strip()
+        sid = str(data.get("session", ""))
+        if not msg:
+            raise ValueError("Please type a message.")
+        if len(msg) > 500:
+            raise ValueError("That message is too long. Please keep it under 500 characters.")
+        if not public_chat().get("enabled"):
+            return self.send_json(503, {"error": "The assistant is not available right now.", "fallback": True})
+        if not re.match(r"^[A-Za-z0-9_-]{8,64}$", sid):
+            sid = secrets.token_urlsafe(12)
+        err = chat_allowed(self.ip(), load_chat()["dailyLimit"])
+        if err:
+            return self.send_json(429, {"error": err, "fallback": True})
+        if not CHAT_SLOTS.acquire(timeout=5):
+            return self.send_json(503, {"error": "The assistant is busy. Please try again in a moment.", "fallback": True})
+        try:
+            reply, why = ask_langflow(msg, "cv-" + sid)
+        finally:
+            CHAT_SLOTS.release()
+        if why:
+            sys.stderr.write(f"chat relay problem: {why}\n")
+            return self.send_json(503, {"error": "Sorry, I could not answer just now.", "fallback": True})
+        self.send_json(200, {"reply": reply})
 
     def library(self):
         def listing(folder):
