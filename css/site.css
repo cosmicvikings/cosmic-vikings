@@ -45,6 +45,9 @@ p{margin:0 0 1em;max-width:62ch}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px max(5vw,18px);
   background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .mark{font:800 17px/1 var(--disp);font-variation-settings:"wdth" 125;text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.mtxt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mname{font-size:15px;line-height:1}
+.msub{font:600 8.5px/1 var(--body);font-variation-settings:normal;letter-spacing:.09em;text-transform:uppercase;opacity:.72;white-space:normal;overflow-wrap:anywhere}
 .star{width:14px;height:14px;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .links a{padding:10px 12px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;opacity:.8}
@@ -59,7 +62,10 @@ p{margin:0 0 1em;max-width:62ch}
 .mnav nav a{padding:12px 14px;border-radius:10px;text-decoration:none;color:#f3efe6;font-weight:500}
 .mnav nav a:hover,.mnav nav a[aria-current]{background:rgba(255,255,255,.08)}
 @media(max-width:900px){.links{display:none}.book-btn{margin-left:auto}.mnav{display:block}}
-@media(max-width:420px){.book-btn{padding:0 14px;font-size:14px}.mark{font-size:15px}}
+@media(max-width:420px){.book-btn{padding:0 14px;font-size:14px}.top{gap:12px}.mname{font-size:14px}.msub{font-size:7px;letter-spacing:.05em}}
+.book-btn{gap:.3em}
+@media(max-width:380px){.book-btn .bx{display:none}}
+@media(max-width:350px){.mark{gap:8px}.mname{font-size:12.5px}.msub{font-size:6.5px}.top{padding-left:14px;padding-right:14px}}
 
 /* ---------- home hero (night sky) ---------- */
 .hub .hero{min-height:min(80vh,760px);display:flex;align-items:flex-end;overflow:hidden;padding-bottom:clamp(48px,8vw,110px);
