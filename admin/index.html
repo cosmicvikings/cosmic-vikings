@@ -39,6 +39,7 @@
       <button class="btn ghost" id="histBtn" type="button">History</button>
       <button class="btn ghost" id="discardBtn" type="button" disabled>Discard changes</button>
       <button class="btn" id="pubBtn" type="button" disabled>Publish</button>
+      <button class="link" id="pwBtn" type="button">Change password</button>
       <button class="link" id="outBtn" type="button"><span id="who"></span> · Sign out</button>
     </div>
   </header>
@@ -69,6 +70,19 @@
   <div class="dhead"><h2>Earlier versions</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
   <p class="sub">Every Publish is saved. Restoring one puts the site back exactly as it was, and itself becomes a new version, so nothing is ever lost.</p>
   <ul id="histList" class="hist"></ul>
+</dialog>
+
+<!-- Change password -->
+<dialog id="pwDlg" class="dlg">
+  <form id="pwForm" class="pwf" autocomplete="off">
+    <div class="dhead"><h2>Change your password</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <p class="sub">Use at least 10 characters. A few random words is a good, easy-to-remember choice. You will stay signed in here; any other place you were signed in is signed out.</p>
+    <label>Current password<input id="pwCur" type="password" autocomplete="current-password" required></label>
+    <label>New password<input id="pwNew" type="password" autocomplete="new-password" minlength="10" required></label>
+    <label>New password again<input id="pwNew2" type="password" autocomplete="new-password" minlength="10" required></label>
+    <p class="err" id="pwErr" role="alert"></p>
+    <div class="dact"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit" id="pwSave">Save new password</button></div>
+  </form>
 </dialog>
 
 <!-- Photo library -->

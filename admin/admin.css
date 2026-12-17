@@ -103,3 +103,6 @@ iframe{height:100%;width:100%;border:1px solid var(--line);border-radius:14px;ba
   .app{height:auto;min-height:100%}
   .pane{min-height:60vh}
 }
+
+.pwf{display:grid;gap:14px}
+.dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}

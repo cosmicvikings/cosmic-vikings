@@ -289,6 +289,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.save(user)
         if method == "GET" and path == "/admin-api/history":
             return self.send_json(200, {"items": history_list()})
+        if method == "POST" and path == "/admin-api/password":
+            return self.change_password(s)
         if method == "POST" and path == "/admin-api/restore":
             return self.restore(user)
         if method == "GET" and path == "/admin-api/library":
@@ -314,7 +316,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(401, {"error": "Wrong name or password."})
         token = secrets.token_urlsafe(32)
         csrf = secrets.token_urlsafe(24)
-        SESSIONS[hashlib.sha256(token.encode()).hexdigest()] = {"user": rec.get("display", name), "csrf": csrf, "born": now(), "seen": now()}
+        SESSIONS[hashlib.sha256(token.encode()).hexdigest()] = {"user": rec.get("display", name), "login": name.lower(), "csrf": csrf, "born": now(), "seen": now()}
         audit(name, f"login from {ip}")
         self.send_json(200, {"user": rec.get("display", name), "csrf": csrf}, self.cookie_for(token, SESSION_MAX))
 
@@ -348,6 +350,40 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             snapshot(new, user + " (restored)", t, i)
         audit(user, f"restored {hid} as rev {new['rev']}")
         self.send_json(200, new)
+
+    def change_password(self, s):
+        data = json.loads(self.body(4096) or b"{}")
+        cur, new = str(data.get("current", "")), str(data.get("new", ""))
+        key = "u:" + s["login"]
+        if too_many(key):
+            return self.send_json(429, {"error": "Too many attempts. Please wait 15 minutes and try again."})
+        with LOCK:
+            users = read_json(users_file(), {})
+            rec = users.get(s["login"])
+            ok = check_pw(rec, cur)
+            problem = None
+            if not ok:
+                FAILS.setdefault(key, []).append(now())
+            elif len(new) < 10:
+                problem = "The new password must have at least 10 characters."
+            elif len(new) > 200:
+                problem = "That password is too long."
+            elif new == cur:
+                problem = "The new password must be different from the old one."
+            else:
+                rec.update(hash_pw(new))
+                atomic_write(users_file(), json.dumps(users, indent=1), 0o600)
+        # (audit() takes the same lock, so it must run after the block above)
+        if not ok:
+            audit(s["user"], "password change refused (wrong current password)")
+            return self.send_json(400, {"error": "Your current password is not right."})
+        if problem:
+            return self.send_json(400, {"error": problem})
+        # sign this person out everywhere else
+        for k in [k for k, v in SESSIONS.items() if v.get("login") == s["login"] and k != s["key"]]:
+            SESSIONS.pop(k, None)
+        audit(s["user"], "changed own password")
+        self.send_json(200, {"ok": True})
 
     def library(self):
         def listing(folder):

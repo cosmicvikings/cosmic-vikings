@@ -366,6 +366,22 @@
   document.querySelectorAll("dialog [data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
   document.querySelectorAll("dialog").forEach(function (d) { d.addEventListener("click", function (e) { if (e.target === d) d.close(); }); });
 
+  /* ---------------------------------------------------------------- change password */
+  $("pwBtn").addEventListener("click", function () {
+    $("pwForm").reset(); $("pwErr").textContent = ""; $("pwDlg").showModal(); $("pwCur").focus();
+  });
+  $("pwForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var err = $("pwErr"), a = $("pwNew").value;
+    err.textContent = "";
+    if (a.length < 10) { err.textContent = "The new password needs at least 10 characters."; return; }
+    if (a !== $("pwNew2").value) { err.textContent = "The two new passwords are not the same."; return; }
+    $("pwSave").disabled = true;
+    api("POST", "password", { current: $("pwCur").value, new: a }).then(function () {
+      $("pwDlg").close(); $("pwForm").reset(); toast("Password changed.");
+    }).catch(function (e) { err.textContent = e.message; }).then(function () { $("pwSave").disabled = false; });
+  });
+
   /* ---------------------------------------------------------------- go */
   api("GET", "me").then(function (d) { csrf = d.csrf; user = d.user; start(); }).catch(function () { showLogin(""); });
 })();
