@@ -43,6 +43,9 @@
   .steps{margin:34px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
   .steps li{margin-bottom:6px}
   .terms{color:var(--mute);font-size:13px;margin-top:22px}
+  .dep{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .dep span{color:var(--ink)}.dep small{display:block;color:var(--mute);font-size:13px}.dep strong{font:700 22px/1 var(--disp)}
+  .btn.big{width:100%}
   .hp{position:absolute;left:-9999px}
   @media(max-width:640px){.pk{grid-template-columns:1fr}.nf .r2{grid-template-columns:1fr}}
 </style>
@@ -51,7 +54,7 @@
 <main class="nye">
   <a class="back" href="sips-n-taps.html">← Sips 'N' Taps</a>
   <img class="logo" src="assets/logos/sipsntaps-white.png" alt="Sips 'N' Taps logo" width="84" height="84">
-  <p class="kicker">Thursday 31 December 2026 · World Trade Centre</p>
+  <p class="kicker">Thursday 31 December 2026 · 6:30 PM to 2:30 AM</p>
   <h1>Ring in 2027 at Sips 'N' Taps</h1>
   <p class="lead">Gather your friends, keep a table and count down to midnight with us at Courtyard by Marriott World Trade Centre.</p>
   <ul class="incl">
@@ -67,7 +70,7 @@
 
     <div class="r2">
       <label>Guests<input type="number" id="guests" name="guests" min="1" max="40" value="2" required></label>
-      <label>Arrival time <span class="opt">any time</span><input type="time" name="time" id="time" required></label>
+      <label>Your 2.5 hour slot<select name="time" id="time" required></select></label>
     </div>
     <div class="r2">
       <label>Your name<input type="text" name="name" autocomplete="name" required></label>
@@ -77,16 +80,27 @@
     <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <div class="total"><div><span>Total</span><small id="breakdown"></small></div><strong id="total">AED 379</strong></div>
+    <div class="dep"><div><span>Pay now to secure your table</span><small>Deposit, deducted from your total</small></div><strong id="dep">AED 100</strong></div>
+    <div class="dep"><div><span>Pay at the venue</span><small>Remaining balance</small></div><strong id="bal">AED 279</strong></div>
     <p class="err" id="err" role="alert"></p>
-    <button class="btn big" type="submit">Request my table on WhatsApp</button>
+    <button class="btn big" type="submit">Continue to deposit</button>
   </form>
 
+  <section class="nf" id="pay" hidden>
+    <h2 style="margin:0">Almost done</h2>
+    <p id="psum" style="margin:0;color:var(--mute)"></p>
+    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener">1. Pay AED 100 deposit</a>
+    <a class="btn big ghost" id="wabtn" href="#" target="_blank" rel="noopener">2. Send booking on WhatsApp</a>
+    <p class="terms" style="margin:0">Your table is confirmed once we receive the deposit and your WhatsApp message. Send the payment screenshot or receipt in the same chat if asked.</p>
+    <button class="btn ghost" type="button" id="edit">Change my booking</button>
+  </section>
+
   <ol class="steps">
-    <li>Send your booking. WhatsApp opens with everything already written.</li>
-    <li>Our team replies with a secure payment link and your total.</li>
-    <li>Once payment is received we send your booking confirmation.</li>
+    <li>Choose your package and 2.5 hour slot.</li>
+    <li>Pay a AED 100 deposit to secure your table.</li>
+    <li>Send the booking on WhatsApp and we confirm it. You pay the rest at the venue.</li>
   </ol>
-  <p class="terms">Your table is held for 2 hours while you pay and is confirmed only once payment is received. Prices are per person, in UAE dirhams. Cancellation: free cancellation or date change up to 72 hours before 31 December, with a full refund. Within 72 hours, payments are non-refundable but can be transferred to another guest. No-shows are non-refundable. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
+  <p class="terms">A AED 100 deposit per booking secures your table for your 2.5 hour slot and is deducted from your total. The balance is paid at the venue. Prices are in UAE dirhams. Cancellation: free cancellation or date change up to 72 hours before 31 December, with the deposit refunded in full. Within 72 hours, or for no-shows, the deposit is non-refundable but can be transferred to another guest. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
 </main>
 
 <script src="js/config.js"></script>
@@ -94,11 +108,16 @@
 (function(){
   /* ===== EDIT THESE ===== */
   var PRICE = {single:199, couple:379, groupBase:1099, groupSize:6, extra:183};
+  var DEPOSIT = 100;
+  var PAY_LINK = "https://example.com/pay-deposit";   // DUMMY: replace with the real AED 100 payment link
+  var EVENT_START = 18.5, LAST_START = 24, SLOT = 2.5; // 6:30 PM start; last slot starts 12:00 AM and ends 2:30 AM
   var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
   /* ====================== */
 
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
+  function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
+  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT);tSel.appendChild(o);}
 
   function pkg(){return f.querySelector('input[name="pkg"]:checked').value;}
   function calc(){
@@ -110,7 +129,7 @@
       line = "Group of 6: AED "+PRICE.groupBase.toLocaleString("en")+(x?" + "+x+" × AED "+PRICE.extra:""); }
     return {total:total, line:line, n:n};
   }
-  function render(){var r=calc();document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;}
+  function render(){var r=calc();document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=Math.min(DEPOSIT,r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
   function setPkg(p,n){f.querySelector('input[value="'+p+'"]').checked=true;g.value=n;render();}
 
   f.addEventListener("change",function(e){
@@ -134,19 +153,26 @@
     if(!name){err.textContent="Please enter your name.";f.name.focus();return;}
     if(mob.replace(/\D/g,"").length<8){err.textContent="Please enter a valid mobile number.";f.mobile.focus();return;}
     if(!WA){err.textContent="Booking is not available right now. Please call or message us.";return;}
-    var r=calc(), p=pkg(), label={single:"Single",couple:"Couple",group:"Group of 6+"}[p];
+    var r=calc(), p=pkg(), label={single:"Single",couple:"Couple",group:"Group of 6+"}[p], d=Math.min(DEPOSIT,r.total), bal=(r.total-d).toLocaleString("en");
     var msg = "New Year's Eve booking, Sips 'N' Taps\n"
       +"Date: Thursday 31 December 2026\n"
+      +"Slot: "+tSel.value+"\n"
       +"Package: "+label+"\n"
       +"Guests: "+r.n+"\n"
-      +"Arrival: "+tSel.value+"\n"
       +"Total: AED "+r.total.toLocaleString("en")+"\n"
+      +"Deposit: AED "+d+" (paid online)\n"
+      +"Balance at venue: AED "+bal+"\n"
       +"Name: "+name+"\n"
       +"Mobile: "+mob
       +(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"")
-      +"\n\nPlease send the payment link.";
-    window.location.href = "https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+      +"\n\nI have paid the deposit. Please confirm my booking.";
+    document.getElementById("psum").textContent=label+", "+r.n+" guest"+(r.n>1?"s":"")+", "+tSel.value+". Total AED "+r.total.toLocaleString("en")+". Pay AED "+d+" now and AED "+bal+" at the venue.";
+    document.getElementById("paybtn").textContent="1. Pay AED "+d+" deposit";
+    document.getElementById("paybtn").href=PAY_LINK;
+    document.getElementById("wabtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+    f.hidden=true;document.getElementById("pay").hidden=false;window.scrollTo(0,0);
   });
+  document.getElementById("edit").addEventListener("click",function(){document.getElementById("pay").hidden=true;f.hidden=false;});
 })();
 </script>
 </body>
