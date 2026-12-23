@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year's Eve at Sips 'N' Taps | Cosmic Vikings, Dubai</title>
+<meta name="description" content="Ring in 2027 at Sips 'N' Taps, Courtyard by Marriott World Trade Centre. Sharing menu, reserved table and midnight countdown. Book your table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://cosmicvikings.com/nye-booking.html">
+<style>
+  .nye{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) 18px 80px}
+  .nye .back{display:inline-block;margin-bottom:28px;color:var(--mute);text-decoration:none;font-size:14px}
+  .nye .logo{width:84px;height:84px;margin-bottom:12px}
+  .nye .kicker{color:var(--acc);font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  .nye h1{font-size:clamp(38px,8vw,72px);font-variation-settings:"wdth" 110;margin-bottom:.3em}
+  .nye .lead{color:var(--mute);font-size:18px}
+  .incl{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 34px;padding:0;list-style:none}
+  .incl li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+  .pk{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:26px}
+  .pk label{position:relative;display:block;border:1.5px solid var(--line);border-radius:var(--r);padding:18px;cursor:pointer;transition:border-color .15s,background .15s}
+  .pk input{position:absolute;opacity:0}
+  .pk label:has(input:checked){border-color:var(--acc);background:rgba(244,67,108,.08)}
+  .pk label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
+  .pk b{display:block;font:800 20px/1.1 var(--disp);margin-bottom:6px}
+  .pk .pr{font:700 26px/1 var(--disp);margin:8px 0 4px}
+  .pk small{color:var(--mute);font-size:13px;line-height:1.4;display:block}
+  .pk .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+  .nf{border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,4vw,28px);display:grid;gap:14px}
+  .nf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+  .nf input,.nf select,.nf textarea{font:16px var(--body);color:var(--ink);background:#16171b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+  .nf .r2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opt{opacity:.6;font-size:12px}
+  .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+  .total span{color:var(--mute)}
+  .total strong{font:800 34px/1 var(--disp)}
+  .total small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+  .nf .btn{width:100%}
+  .err{color:var(--acc);min-height:1.2em;margin:0;font-size:14px}
+  .steps{margin:34px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
+  .steps li{margin-bottom:6px}
+  .terms{color:var(--mute);font-size:13px;margin-top:22px}
+  .hp{position:absolute;left:-9999px}
+  @media(max-width:640px){.pk{grid-template-columns:1fr}.nf .r2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="nye">
+  <a class="back" href="sips-n-taps.html">← Sips 'N' Taps</a>
+  <img class="logo" src="assets/logos/sipsntaps-white.png" alt="Sips 'N' Taps logo" width="84" height="84">
+  <p class="kicker">Thursday 31 December 2026 · World Trade Centre</p>
+  <h1>Ring in 2027 at Sips 'N' Taps</h1>
+  <p class="lead">Gather your friends, keep a table and count down to midnight with us at Courtyard by Marriott World Trade Centre.</p>
+  <ul class="incl">
+    <li>Sharing menu</li><li>Reserved table</li><li>Midnight countdown</li><li>Big screens</li>
+  </ul>
+
+  <form class="nf" id="nf" novalidate>
+    <div class="pk" role="radiogroup" aria-label="Choose a package">
+      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>per person</small></label>
+      <label><input type="radio" name="pkg" value="couple" checked><span class="tag">For two</span><b>Couple</b><span class="pr">AED 379</span><small>AED 190 each, plus a dessert to share</small></label>
+      <label><input type="radio" name="pkg" value="group"><span class="tag">Best value</span><b>Group of 6</b><span class="pr">AED 1,099</span><small>AED 183 each, free dessert platter and best available table</small></label>
+    </div>
+
+    <div class="r2">
+      <label>Guests<input type="number" id="guests" name="guests" min="1" max="40" value="2" required></label>
+      <label>Arrival time<select name="time" id="time" required></select></label>
+    </div>
+    <div class="r2">
+      <label>Your name<input type="text" name="name" autocomplete="name" required></label>
+      <label>Mobile (WhatsApp)<input type="tel" name="mobile" autocomplete="tel" placeholder="+971" required></label>
+    </div>
+    <label>Notes <span class="opt">optional</span><textarea name="notes" rows="2" placeholder="Birthday, high chair, seating wishes"></textarea></label>
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="total"><div><span>Total</span><small id="breakdown"></small></div><strong id="total">AED 379</strong></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn big" type="submit">Request my table on WhatsApp</button>
+  </form>
+
+  <ol class="steps">
+    <li>Send your booking. WhatsApp opens with everything already written.</li>
+    <li>Our team replies with a secure payment link and your total.</li>
+    <li>Once payment is received we send your booking confirmation.</li>
+  </ol>
+  <p class="terms">Your table is held for 2 hours while you pay and is confirmed only once payment is received. Prices are per person, in UAE dirhams. Cancellation policy: <span id="policy">to be confirmed with your booking</span>. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
+</main>
+
+<script src="js/config.js"></script>
+<script>
+(function(){
+  /* ===== EDIT THESE ===== */
+  var PRICE = {single:199, couple:379, groupBase:1099, groupSize:6, extra:183};
+  var TIMES = ["7:00 PM","8:00 PM","9:00 PM","10:00 PM"];
+  var POLICY = "";   // e.g. "Full refund up to 7 days before, no refund after"
+  var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
+  /* ====================== */
+
+  var f = document.getElementById("nf"), g = document.getElementById("guests");
+  var tSel = document.getElementById("time");
+  TIMES.forEach(function(t){var o=document.createElement("option");o.textContent=t;tSel.appendChild(o);});
+  if(POLICY) document.getElementById("policy").textContent = POLICY;
+
+  function pkg(){return f.querySelector('input[name="pkg"]:checked').value;}
+  function calc(){
+    var p = pkg(), n = Math.max(1, parseInt(g.value,10) || 1), total, line;
+    if(p==="single"){ total = n*PRICE.single; line = n+" × AED "+PRICE.single; }
+    else if(p==="couple"){ var c=Math.max(1,Math.ceil(n/2)); total=c*PRICE.couple; line=c+" couple"+(c>1?"s":"")+" × AED "+PRICE.couple; }
+    else { var x=Math.max(0,n-PRICE.groupSize);
+      total = PRICE.groupBase + x*PRICE.extra;
+      line = "Group of 6: AED "+PRICE.groupBase.toLocaleString("en")+(x?" + "+x+" × AED "+PRICE.extra:""); }
+    return {total:total, line:line, n:n};
+  }
+  function render(){var r=calc();document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;}
+  function setPkg(p,n){f.querySelector('input[value="'+p+'"]').checked=true;g.value=n;render();}
+
+  f.addEventListener("change",function(e){
+    if(e.target.name==="pkg"){ var p=e.target.value;
+      if(p==="single"&&+g.value<1)g.value=1;
+      if(p==="couple")g.value=2;
+      if(p==="group"&&+g.value<PRICE.groupSize)g.value=PRICE.groupSize; }
+    render();
+  });
+  g.addEventListener("input",render);
+
+  /* Ad links: ?guests=2 selects the couple package, ?guests=6 the group package */
+  var q = parseInt(new URLSearchParams(location.search).get("guests"),10);
+  if(q===1) setPkg("single",1); else if(q===2) setPkg("couple",2); else if(q>=PRICE.groupSize) setPkg("group",q); else render();
+
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var err=document.getElementById("err"); err.textContent="";
+    if(f.botcheck.checked) return;
+    var name=f.name.value.trim(), mob=f.mobile.value.trim();
+    if(!name){err.textContent="Please enter your name.";f.name.focus();return;}
+    if(mob.replace(/\D/g,"").length<8){err.textContent="Please enter a valid mobile number.";f.mobile.focus();return;}
+    if(!WA){err.textContent="Booking is not available right now. Please call or message us.";return;}
+    var r=calc(), p=pkg(), label={single:"Single",couple:"Couple",group:"Group of 6+"}[p];
+    var msg = "New Year's Eve booking, Sips 'N' Taps\n"
+      +"Date: Thursday 31 December 2026\n"
+      +"Package: "+label+"\n"
+      +"Guests: "+r.n+"\n"
+      +"Arrival: "+tSel.value+"\n"
+      +"Total: AED "+r.total.toLocaleString("en")+"\n"
+      +"Name: "+name+"\n"
+      +"Mobile: "+mob
+      +(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"")
+      +"\n\nPlease send the payment link.";
+    window.location.href = "https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+  });
+})();
+</script>
+</body>
+</html>
