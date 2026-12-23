@@ -67,7 +67,7 @@
 
     <div class="r2">
       <label>Guests<input type="number" id="guests" name="guests" min="1" max="40" value="2" required></label>
-      <label>Arrival time<select name="time" id="time" required></select></label>
+      <label>Arrival time <span class="opt">any time</span><input type="time" name="time" id="time" required></label>
     </div>
     <div class="r2">
       <label>Your name<input type="text" name="name" autocomplete="name" required></label>
@@ -86,7 +86,7 @@
     <li>Our team replies with a secure payment link and your total.</li>
     <li>Once payment is received we send your booking confirmation.</li>
   </ol>
-  <p class="terms">Your table is held for 2 hours while you pay and is confirmed only once payment is received. Prices are per person, in UAE dirhams. Cancellation policy: <span id="policy">to be confirmed with your booking</span>. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
+  <p class="terms">Your table is held for 2 hours while you pay and is confirmed only once payment is received. Prices are per person, in UAE dirhams. Cancellation: free cancellation or date change up to 72 hours before 31 December, with a full refund. Within 72 hours, payments are non-refundable but can be transferred to another guest. No-shows are non-refundable. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
 </main>
 
 <script src="js/config.js"></script>
@@ -94,15 +94,11 @@
 (function(){
   /* ===== EDIT THESE ===== */
   var PRICE = {single:199, couple:379, groupBase:1099, groupSize:6, extra:183};
-  var TIMES = ["7:00 PM","8:00 PM","9:00 PM","10:00 PM"];
-  var POLICY = "";   // e.g. "Full refund up to 7 days before, no refund after"
   var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
   /* ====================== */
 
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
-  TIMES.forEach(function(t){var o=document.createElement("option");o.textContent=t;tSel.appendChild(o);});
-  if(POLICY) document.getElementById("policy").textContent = POLICY;
 
   function pkg(){return f.querySelector('input[name="pkg"]:checked').value;}
   function calc(){
