@@ -63,11 +63,12 @@
 
   <form class="nf" id="nf" novalidate>
     <div class="pk" role="radiogroup" aria-label="Choose a package">
-      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>per person</small></label>
+      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>1 guest</small></label>
       <label><input type="radio" name="pkg" value="couple" checked><span class="tag">For two</span><b>Couple</b><span class="pr">AED 379</span><small>AED 190 each, plus a dessert to share</small></label>
       <label><input type="radio" name="pkg" value="group"><span class="tag">Best value</span><b>Group of 6</b><span class="pr">AED 1,099</span><small>AED 183 each, free dessert platter and best available table</small></label>
     </div>
 
+    <p class="opt" style="margin:0;font-size:13px;opacity:.8">3 to 5 guests: AED 379 for the first two, then AED 189 for each extra guest. 7 or more: AED 183 for each guest after the sixth.</p>
     <div class="r2">
       <label>Guests<input type="number" id="guests" name="guests" min="1" max="40" value="2" required></label>
       <label>Your 2.5 hour slot<select name="time" id="time" required></select></label>
@@ -107,7 +108,7 @@
 <script>
 (function(){
   /* ===== EDIT THESE ===== */
-  var PRICE = {single:199, couple:379, groupBase:1099, groupSize:6, extra:183};
+  var PRICE = {single:199, couple:379, mid:189, groupBase:1099, groupSize:6, extra:183}; // 1 guest 199, 2 guests 379, 3 to 5 guests +189 each after the couple, 6 guests 1,099, then +183 each
   var DEPOSIT = 100;
   var PAY_LINK = "https://example.com/pay-deposit";   // DUMMY: replace with the real AED 100 payment link
   var EVENT_START = 18.5, LAST_START = 24, SLOT = 2.5; // 6:30 PM start; last slot starts 12:00 AM and ends 2:30 AM
@@ -117,26 +118,25 @@
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
   function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
-  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT);tSel.appendChild(o);}
+  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT)+(h>=24?" (1 Jan)":(h+SLOT>=24?" (ends 1 Jan)":""));tSel.appendChild(o);}
 
-  function pkg(){return f.querySelector('input[name="pkg"]:checked').value;}
+  function pkgFor(n){return n===1?"single":n===2?"couple":n>=PRICE.groupSize?"group":"";}
+  function labelFor(n){return n===1?"Single":n===2?"Couple":n>=PRICE.groupSize?"Group of 6+":"Small group (3 to 5)";}
   function calc(){
-    var p = pkg(), n = Math.max(1, parseInt(g.value,10) || 1), total, line;
-    if(p==="single"){ total = n*PRICE.single; line = n+" × AED "+PRICE.single; }
-    else if(p==="couple"){ var c=Math.max(1,Math.ceil(n/2)); total=c*PRICE.couple; line=c+" couple"+(c>1?"s":"")+" × AED "+PRICE.couple; }
-    else { var x=Math.max(0,n-PRICE.groupSize);
+    var n = Math.max(1, parseInt(g.value,10) || 1), total, line;
+    if(n===1){ total = PRICE.single; line = "1 guest × AED "+PRICE.single; }
+    else if(n===2){ total = PRICE.couple; line = "Couple: AED "+PRICE.couple; }
+    else if(n<PRICE.groupSize){ total = PRICE.couple+(n-2)*PRICE.mid; line = "Couple AED "+PRICE.couple+" + "+(n-2)+" × AED "+PRICE.mid; }
+    else { var x=n-PRICE.groupSize;
       total = PRICE.groupBase + x*PRICE.extra;
       line = "Group of 6: AED "+PRICE.groupBase.toLocaleString("en")+(x?" + "+x+" × AED "+PRICE.extra:""); }
     return {total:total, line:line, n:n};
   }
-  function render(){var r=calc();document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=Math.min(DEPOSIT,r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
+  function render(){var r=calc();var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=Math.min(DEPOSIT,r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
   function setPkg(p,n){f.querySelector('input[value="'+p+'"]').checked=true;g.value=n;render();}
 
   f.addEventListener("change",function(e){
-    if(e.target.name==="pkg"){ var p=e.target.value;
-      if(p==="single"&&+g.value<1)g.value=1;
-      if(p==="couple")g.value=2;
-      if(p==="group"&&+g.value<PRICE.groupSize)g.value=PRICE.groupSize; }
+    if(e.target.name==="pkg"){ g.value={single:1,couple:2,group:PRICE.groupSize}[e.target.value]; }
     render();
   });
   g.addEventListener("input",render);
@@ -153,7 +153,7 @@
     if(!name){err.textContent="Please enter your name.";f.name.focus();return;}
     if(mob.replace(/\D/g,"").length<8){err.textContent="Please enter a valid mobile number.";f.mobile.focus();return;}
     if(!WA){err.textContent="Booking is not available right now. Please call or message us.";return;}
-    var r=calc(), p=pkg(), label={single:"Single",couple:"Couple",group:"Group of 6+"}[p], d=Math.min(DEPOSIT,r.total), bal=(r.total-d).toLocaleString("en");
+    var r=calc(), label=labelFor(r.n), d=Math.min(DEPOSIT,r.total), bal=(r.total-d).toLocaleString("en");
     var msg = "New Year's Eve booking, Sips 'N' Taps\n"
       +"Date: Thursday 31 December 2026\n"
       +"Slot: "+tSel.value+"\n"
