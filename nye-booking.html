@@ -36,6 +36,7 @@
   .dep span{color:var(--ink)}.dep small{display:block;color:var(--mute);font-size:13px}.dep strong{font:700 22px/1 var(--disp)}
   .btn.big{width:100%}
   .hp{position:absolute;left:-9999px}
+  #paybtn[hidden]{display:none}
 
   body{background:#07060a}
   .nhw{position:relative;overflow:hidden;background:#07060a}
@@ -45,11 +46,11 @@
   .nh>*{position:absolute;margin:0;z-index:1}
   .nh .back{left:2cqw;top:1.6cqw;color:#fff;opacity:.75;text-decoration:none;font-size:max(13px,1.5cqw)}
   .nh-logo{top:4.4cqw;left:50%;transform:translateX(-50%);width:19.4cqw;height:17.8cqw;background:#000;display:grid;place-items:center}
-  .nh-logo img{width:92%;height:auto}
+  .nh-logo span{white-space:nowrap;font:900 3.1cqw/1.1 var(--disp);font-variation-settings:"wdth" 125;letter-spacing:.04em;color:#fff;text-align:center}
   .nh-t1{top:24.4cqw;left:0;right:0;font:900 5.95cqw/1 var(--disp);font-variation-settings:"wdth" 125;letter-spacing:.03em;text-transform:uppercase;color:#fbf1e4;max-width:none}
   .nh-t2{top:31.8cqw;left:0;right:0;font:800 10.9cqw/1 var(--disp);font-variation-settings:"wdth" 108;color:#ff3d6e;letter-spacing:-.01em}
   .nh-lead{top:46.8cqw;left:15cqw;right:15cqw;font-size:2.04cqw;line-height:2.5cqw;color:#fff;max-width:none}
-  .nh-feat{top:56cqw;left:6cqw;right:6cqw;display:flex;justify-content:center;align-items:stretch;list-style:none;padding:0}
+  .nh-feat{top:56cqw;left:9cqw;right:9cqw;display:flex;justify-content:center;align-items:stretch;list-style:none;padding:0}
   .nh-feat li{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:0 .8cqw;font-size:max(12px,1.75cqw);line-height:1.3;color:#fff;font-weight:500}
   .nh-feat li+li{border-left:2px solid #a8501f}
   .nh-feat svg{width:max(26px,3.9cqw);height:auto}
@@ -90,61 +91,61 @@
 <body>
 <div class="nhw"><header class="nh">
   <a class="back" href="sips-n-taps.html">← Sips 'N' Taps</a>
-  <div class="nh-logo"><img src="assets/logos/sipsntaps-white.png" alt="Sips 'N' Taps logo" width="196" height="196"></div>
+  <div class="nh-logo" role="img" aria-label="Sips 'N' Taps"><span>SIPS<br>'N' TAPS</span></div>
   <p class="nh-t1">Ring in 2027 at</p>
   <h1 class="nh-t2">Sips 'N' Taps</h1>
-  <p class="nh-lead">Gather your friends, keep a table and count down to midnight with us at Courtyard by Marriott World Trade Centre.</p>
+  <p class="nh-lead">Gather your friends, book a table and count down to midnight with us at Courtyard by Marriott World Trade Centre.</p>
   <ul class="nh-feat">
     <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="26" r="13"/><circle cx="26" cy="26" r="8"/><path d="M8 8v12M5 8v7a3 3 0 0 0 6 0V8M8 20v20M42 8c-3 3-3 10 0 14v18"/></svg><span>Sharing<br>Menu</span></li>
     <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22h28M14 22v16M34 22v16M16 22v-8h16v8M6 30v-8M42 30v-8M6 26h6M36 26h6"/></svg><span>Reserved<br>Table</span></li>
     <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="20" width="34" height="20" rx="3"/><path d="M13 27h4v6h-4zM21 27h4v6h-4zM29 27h4v6h-4M36 27v6M24 8v6M17 11l2 4M31 11l-2 4M12 15l3 2M36 15l-3 2"/></svg><span>Midnight<br>countdown</span></li>
     <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="5"/><path d="M24 9v4M39 24h-4M9 24h4M13 13l3 3M35 13l-3 3"/></svg><span>Live<br>DJ</span></li>
-    <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8h22l-3 30a4 4 0 0 1-4 3h-8a4 4 0 0 1-4-3zM15 18h18M30 4l-4 14"/></svg><span>Unlimited<br>Beverages</span></li>
     <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="5" fill="#fff"/><path d="M19 15v18l15-9z" fill="#0b0810"/></svg><span>Big<br>screens</span></li>
   </ul>
 </header></div>
 <div class="nh-date">Thursday <b>31<sup>st</sup></b> December <b>2026</b> | <b>World Trade Centre</b></div>
 <main class="nye">
-  <p class="nh-time" style="padding-top:0;margin-bottom:22px">6:30 PM to 2:30 AM</p>
+  <p class="nh-time" style="padding-top:0;margin-bottom:22px">Two seatings: 6:30 PM to 9:00 PM and 10:00 PM to 12:30 AM</p>
   <form class="nf" id="nf" novalidate>
     <div class="pk" role="radiogroup" aria-label="Choose a package">
-      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>Per person, pour house beverages.</small></label>
+      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>Per person.</small></label>
       <label><input type="radio" name="pkg" value="couple" checked><span class="tag">For Two</span><b>Couple</b><span class="pr">AED 379</span><small>AED 190 each, Plus a dessert to share.</small></label>
       <label><input type="radio" name="pkg" value="group"><span class="tag">Best Value</span><b>Group of 6</b><span class="pr">AED 1,099</span><small>AED 183 each, free dessert platter and best available table.</small></label>
     </div>
 
-    <p class="opt" style="margin:0;font-size:13px;opacity:.8">3 to 5 guests: AED 379 for the first two, then AED 189 for each extra guest. 7 or more: AED 183 for each guest after the sixth.</p>
+    <p class="opt" style="margin:0;font-size:13px;opacity:.8">3 to 5 guests: AED 379 for the first two, then AED 189 for each extra guest. 7 or more: AED 183 for each guest after the sixth. All prices include VAT and service. Only guests aged 21 and above are allowed.</p>
     <div class="r2">
       <label>Guests<input type="number" id="guests" name="guests" min="1" max="40" value="2" required></label>
-      <label>Your 2.5 hour slot<select name="time" id="time" required></select></label>
+      <label>Your seating<select name="time" id="time" required></select></label>
     </div>
     <div class="r2">
       <label>Your name<input type="text" name="name" autocomplete="name" required></label>
       <label>Mobile (WhatsApp)<input type="tel" name="mobile" autocomplete="tel" placeholder="+971" required></label>
     </div>
-    <label>Notes <span class="opt">optional</span><textarea name="notes" rows="2" placeholder="Birthday, high chair, seating wishes"></textarea></label>
+    <label>Notes <span class="opt">optional</span><textarea name="notes" rows="2" placeholder="Birthday, seating wishes"></textarea></label>
     <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <div class="total"><div><span>Total</span><small id="breakdown"></small></div><strong id="total">AED 379</strong></div>
     <div class="dep"><div><span>Pay now to secure your table</span><small>50% of your total</small></div><strong id="dep">AED 190</strong></div>
     <div class="dep"><div><span>Pay at the venue</span><small>Remaining balance</small></div><strong id="bal">AED 189</strong></div>
     <p class="err" id="err" role="alert"></p>
-    <button class="btn big" type="submit">Continue to deposit</button>
+    <button class="btn big" type="submit" id="reserve">Reserve my table: AED 190 deposit</button>
   </form>
 
   <section class="nf" id="pay" hidden>
     <h2 style="margin:0">Almost done</h2>
     <p id="psum" style="margin:0;color:var(--mute)"></p>
-    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener">1. Pay 50% deposit</a>
-    <a class="btn big ghost" id="wabtn" href="#" target="_blank" rel="noopener">2. Send booking on WhatsApp</a>
-    <p class="terms" style="margin:0">Your table is confirmed once we receive the deposit and your WhatsApp message. Send the payment screenshot or receipt in the same chat if asked.</p>
+    <a class="btn big" id="wabtn" href="#" target="_blank" rel="noopener">1. Send booking on WhatsApp</a>
+    <p class="terms" id="paynote" style="margin:0">Send your booking on WhatsApp first. The deposit button appears after you tap it.</p>
+    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener" hidden>2. Pay 50% deposit</a>
+    <p class="terms" style="margin:0">Your table is confirmed once we receive your WhatsApp message and the deposit. Send the payment screenshot or receipt in the same chat if asked.</p>
     <button class="btn ghost" type="button" id="edit">Change my booking</button>
   </section>
 
   <section class="how" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <ol>
-      <li><span class="n">1</span><b>Choose</b><p>Pick your package and your 2.5 hour slot.</p></li>
+      <li><span class="n">1</span><b>Choose</b><p>Pick your package and your seating.</p></li>
       <li><span class="n">2</span><b>Pay 50%</b><p>Pay half of your total now to secure your table.</p></li>
       <li><span class="n">3</span><b>Confirm</b><p>Send the booking on WhatsApp and we confirm it. You pay the rest at the venue.</p></li>
     </ol>
@@ -152,13 +153,16 @@
   <section class="tc" aria-labelledby="tc-h">
     <h2 id="tc-h">Terms &amp; conditions</h2>
     <ul>
-      <li><b>Deposit</b><span>50% of your total secures your table for your 2.5 hour slot and is deducted from your bill.</span></li>
+      <li><b>Deposit</b><span>50% of your total secures your table for your seating and is deducted from your bill.</span></li>
       <li><b>Balance</b><span>The remaining 50% is paid at the venue.</span></li>
-      <li><b>Late cancellation</b><span>Within 72 hours, or for no-shows, the deposit is non-refundable but can be transferred to another guest.</span></li>
+      <li><b>Cancellation</b><span>Cancel more than 72 hours before your seating for a full refund. Within 72 hours, or for no-shows, the deposit is non-refundable but can be transferred to another guest.</span></li>
+      <li><b>Prices</b><span>All prices are in UAE dirhams and include VAT and service charge.</span></li>
+      <li><b>Age policy</b><span>Only guests aged 21 and above are allowed entry. No one under 21 will be admitted.</span></li>
       <li><b>Larger groups</b><span>For groups above 6, each extra guest is AED 183.</span></li>
     </ul>
   </section>
 </main>
+<a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.3 19.4L3 29l6.8-1.8A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 
 <script src="js/config.js"></script>
 <script>
@@ -168,14 +172,16 @@
   var DEPOSIT_PCT = 0.5;   // pay 50% now, the rest at the venue
   function dep(t){return Math.ceil(t*DEPOSIT_PCT);}
   var PAY_LINK = "https://paypage.ngenius-payments.com/v2/one-link?invoiceRef=f76cc894-eda9-4808-aa01-31e9d7cc1e02";
-  var EVENT_START = 18.5, LAST_START = 24, SLOT = 2.5; // 6:30 PM start; last slot starts 12:00 AM and ends 2:30 AM
+  var SEATINGS = ["Early Celebration, 6:30 PM to 9:00 PM (no midnight countdown)", "Countdown, 10:00 PM to 12:30 AM (includes the midnight countdown)"];
+  function track(n,d){try{if(window.gtag)gtag("event",n,d||{});}catch(e){}}
   var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
   /* ====================== */
 
+  var fab=document.getElementById("fab");if(WA){fab.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hi, I have a question about New Year's Eve at Sips 'N' Taps.");fab.addEventListener("click",function(){track("nye_whatsapp_chat");});}else{fab.hidden=true;}
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
   function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
-  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT);tSel.appendChild(o);}
+  SEATINGS.forEach(function(t,i){var o=document.createElement("option");o.textContent=t;if(i===1)o.selected=true;tSel.appendChild(o);});
 
   function pkgFor(n){return n===1?"single":n===2?"couple":n>=PRICE.groupSize?"group":"";}
   function labelFor(n){return n===1?"Single":n===2?"Couple":n>=PRICE.groupSize?"Group of 6+":"Small group (3 to 5)";}
@@ -189,7 +195,7 @@
       line = "Group of 6: AED "+PRICE.groupBase.toLocaleString("en")+(x?" + "+x+" × AED "+PRICE.extra:""); }
     return {total:total, line:line, n:n};
   }
-  function render(){var r=calc();var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=dep(r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
+  function render(){var r=calc();document.getElementById("reserve").textContent="Reserve my table: AED "+dep(r.total)+" deposit";var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=dep(r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
   function setPkg(p,n){f.querySelector('input[value="'+p+'"]').checked=true;g.value=n;render();}
 
   f.addEventListener("change",function(e){
@@ -213,22 +219,25 @@
     var r=calc(), label=labelFor(r.n), d=dep(r.total), bal=(r.total-d).toLocaleString("en");
     var msg = "New Year's Eve booking, Sips 'N' Taps\n"
       +"Date: Thursday 31 December 2026\n"
-      +"Slot: "+tSel.value+"\n"
+      +"Seating: "+tSel.value+"\n"
       +"Package: "+label+"\n"
       +"Guests: "+r.n+"\n"
       +"Total: AED "+r.total.toLocaleString("en")+"\n"
-      +"Deposit: AED "+d+" (paid online)\n"
+      +"Deposit: AED "+d+" (to be paid online after this message)\n"
       +"Balance at venue: AED "+bal+"\n"
       +"Name: "+name+"\n"
       +"Mobile: "+mob
       +(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"")
-      +"\n\nI have paid the deposit. Please confirm my booking.";
+      +"\n\nPlease confirm my booking. I will pay the AED "+d+" deposit next.";
     document.getElementById("psum").textContent=label+", "+r.n+" guest"+(r.n>1?"s":"")+", "+tSel.value+". Total AED "+r.total.toLocaleString("en")+". Pay AED "+d+" now and AED "+bal+" at the venue.";
-    document.getElementById("paybtn").textContent="1. Pay AED "+d+" deposit";
+    document.getElementById("paybtn").textContent="2. Pay AED "+d+" deposit";document.getElementById("paybtn").hidden=true;document.getElementById("paynote").hidden=false;
     document.getElementById("paybtn").href=PAY_LINK;
     document.getElementById("wabtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
     f.hidden=true;document.getElementById("pay").hidden=false;window.scrollTo(0,0);
+    track("begin_checkout",{currency:"AED",value:r.total,guests:r.n});
   });
+  document.getElementById("wabtn").addEventListener("click",function(){document.getElementById("paybtn").hidden=false;document.getElementById("paynote").hidden=true;track("nye_whatsapp_sent");});
+  document.getElementById("paybtn").addEventListener("click",function(){track("nye_pay_click");});
   document.getElementById("edit").addEventListener("click",function(){document.getElementById("pay").hidden=true;f.hidden=false;});
 })();
 </script>
