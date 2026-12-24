@@ -105,7 +105,7 @@
 </header></div>
 <div class="nh-date">Thursday <b>31<sup>st</sup></b> December <b>2026</b> | <b>World Trade Centre</b></div>
 <main class="nye">
-  <p class="nh-time" style="padding-top:0;margin-bottom:22px">Two seatings: 6:30 PM to 9:00 PM and 10:00 PM to 12:30 AM</p>
+  <p class="nh-time" style="padding-top:0;margin-bottom:22px">6:30 PM to 2:30 AM</p>
   <form class="nf" id="nf" novalidate>
     <div class="pk" role="radiogroup" aria-label="Choose a package">
       <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>Per person.</small></label>
@@ -113,10 +113,9 @@
       <label><input type="radio" name="pkg" value="group"><span class="tag">Best Value</span><b>Group of 6</b><span class="pr">AED 1,099</span><small>AED 183 each, free dessert platter and best available table.</small></label>
     </div>
 
-    <p class="opt" style="margin:0;font-size:13px;opacity:.8">3 to 5 guests: AED 379 for the first two, then AED 189 for each extra guest. 7 or more: AED 183 for each guest after the sixth. All prices include VAT and service. Only guests aged 21 and above are allowed.</p>
     <div class="r2">
       <label>Guests<input type="number" id="guests" name="guests" min="1" max="40" value="2" required></label>
-      <label>Your seating<select name="time" id="time" required></select></label>
+      <label>Your 2.5 hour slot<select name="time" id="time" required></select></label>
     </div>
     <div class="r2">
       <label>Your name<input type="text" name="name" autocomplete="name" required></label>
@@ -129,7 +128,7 @@
     <div class="dep"><div><span>Pay now to secure your table</span><small>50% of your total</small></div><strong id="dep">AED 190</strong></div>
     <div class="dep"><div><span>Pay at the venue</span><small>Remaining balance</small></div><strong id="bal">AED 189</strong></div>
     <p class="err" id="err" role="alert"></p>
-    <button class="btn big" type="submit" id="reserve">Reserve my table: AED 190 deposit</button>
+    <button class="btn big" type="submit" id="reserve">Reserve my table</button>
   </form>
 
   <section class="nf" id="pay" hidden>
@@ -145,7 +144,7 @@
   <section class="how" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <ol>
-      <li><span class="n">1</span><b>Choose</b><p>Pick your package and your seating.</p></li>
+      <li><span class="n">1</span><b>Choose</b><p>Pick your package and your 2.5 hour slot.</p></li>
       <li><span class="n">2</span><b>Pay 50%</b><p>Pay half of your total now to secure your table.</p></li>
       <li><span class="n">3</span><b>Confirm</b><p>Send the booking on WhatsApp and we confirm it. You pay the rest at the venue.</p></li>
     </ol>
@@ -153,11 +152,10 @@
   <section class="tc" aria-labelledby="tc-h">
     <h2 id="tc-h">Terms &amp; conditions</h2>
     <ul>
-      <li><b>Deposit</b><span>50% of your total secures your table for your seating and is deducted from your bill.</span></li>
+      <li><b>Deposit</b><span>50% of your total secures your table for your 2.5 hour slot and is deducted from your bill.</span></li>
       <li><b>Balance</b><span>The remaining 50% is paid at the venue.</span></li>
-      <li><b>Cancellation</b><span>Cancel more than 72 hours before your seating for a full refund. Within 72 hours, or for no-shows, the deposit is non-refundable but can be transferred to another guest.</span></li>
-      <li><b>Prices</b><span>All prices are in UAE dirhams and include VAT and service charge.</span></li>
-      <li><b>Age policy</b><span>Only guests aged 21 and above are allowed entry. No one under 21 will be admitted.</span></li>
+      <li><b>Prices</b><span>All prices are in UAE dirhams and all taxes are included.</span></li>
+      <li><b>Age policy</b><span>Only guests aged 21 and above are allowed entry.</span></li>
       <li><b>Larger groups</b><span>For groups above 6, each extra guest is AED 183.</span></li>
     </ul>
   </section>
@@ -172,7 +170,7 @@
   var DEPOSIT_PCT = 0.5;   // pay 50% now, the rest at the venue
   function dep(t){return Math.ceil(t*DEPOSIT_PCT);}
   var PAY_LINK = "https://paypage.ngenius-payments.com/v2/one-link?invoiceRef=f76cc894-eda9-4808-aa01-31e9d7cc1e02";
-  var SEATINGS = ["Early Celebration, 6:30 PM to 9:00 PM (no midnight countdown)", "Countdown, 10:00 PM to 12:30 AM (includes the midnight countdown)"];
+  var EVENT_START = 18.5, LAST_START = 24, SLOT = 2.5; // 6:30 PM start; last slot starts 12:00 AM and ends 2:30 AM
   function track(n,d){try{if(window.gtag)gtag("event",n,d||{});}catch(e){}}
   var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
   /* ====================== */
@@ -181,7 +179,7 @@
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
   function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
-  SEATINGS.forEach(function(t,i){var o=document.createElement("option");o.textContent=t;if(i===1)o.selected=true;tSel.appendChild(o);});
+  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT);tSel.appendChild(o);}
 
   function pkgFor(n){return n===1?"single":n===2?"couple":n>=PRICE.groupSize?"group":"";}
   function labelFor(n){return n===1?"Single":n===2?"Couple":n>=PRICE.groupSize?"Group of 6+":"Small group (3 to 5)";}
@@ -195,7 +193,7 @@
       line = "Group of 6: AED "+PRICE.groupBase.toLocaleString("en")+(x?" + "+x+" × AED "+PRICE.extra:""); }
     return {total:total, line:line, n:n};
   }
-  function render(){var r=calc();document.getElementById("reserve").textContent="Reserve my table: AED "+dep(r.total)+" deposit";var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=dep(r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
+  function render(){var r=calc();var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=dep(r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
   function setPkg(p,n){f.querySelector('input[value="'+p+'"]').checked=true;g.value=n;render();}
 
   f.addEventListener("change",function(e){
@@ -219,7 +217,7 @@
     var r=calc(), label=labelFor(r.n), d=dep(r.total), bal=(r.total-d).toLocaleString("en");
     var msg = "New Year's Eve booking, Sips 'N' Taps\n"
       +"Date: Thursday 31 December 2026\n"
-      +"Seating: "+tSel.value+"\n"
+      +"Slot: "+tSel.value+"\n"
       +"Package: "+label+"\n"
       +"Guests: "+r.n+"\n"
       +"Total: AED "+r.total.toLocaleString("en")+"\n"
