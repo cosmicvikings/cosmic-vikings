@@ -12,23 +12,6 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://cosmicvikings.com/nye-booking.html">
 <style>
-  .nye{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px) 18px 80px}
-  .nye .back{display:inline-block;margin-bottom:28px;color:var(--mute);text-decoration:none;font-size:14px}
-  .nye .logo{width:84px;height:84px;margin-bottom:12px}
-  .nye .kicker{color:var(--acc);font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
-  .nye h1{font-size:clamp(38px,8vw,72px);font-variation-settings:"wdth" 110;margin-bottom:.3em}
-  .nye .lead{color:var(--mute);font-size:18px}
-  .incl{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 34px;padding:0;list-style:none}
-  .incl li{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
-  .pk{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:26px}
-  .pk label{position:relative;display:block;border:1.5px solid var(--line);border-radius:var(--r);padding:18px;cursor:pointer;transition:border-color .15s,background .15s}
-  .pk input{position:absolute;opacity:0}
-  .pk label:has(input:checked){border-color:var(--acc);background:rgba(244,67,108,.08)}
-  .pk label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
-  .pk b{display:block;font:800 20px/1.1 var(--disp);margin-bottom:6px}
-  .pk .pr{font:700 26px/1 var(--disp);margin:8px 0 4px}
-  .pk small{color:var(--mute);font-size:13px;line-height:1.4;display:block}
-  .pk .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
   .nf{border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,4vw,28px);display:grid;gap:14px}
   .nf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
   .nf input,.nf select,.nf textarea{font:16px var(--body);color:var(--ink);background:#16171b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
@@ -47,25 +30,63 @@
   .dep span{color:var(--ink)}.dep small{display:block;color:var(--mute);font-size:13px}.dep strong{font:700 22px/1 var(--disp)}
   .btn.big{width:100%}
   .hp{position:absolute;left:-9999px}
-  @media(max-width:640px){.pk{grid-template-columns:1fr}.nf .r2{grid-template-columns:1fr}}
+
+  body{background:#07060a}
+  .nh{position:relative;overflow:hidden;text-align:center;padding:clamp(16px,2vw,24px) 18px clamp(26px,3.4vw,44px);isolation:isolate;
+    background:radial-gradient(60% 40% at 8% 55%,rgba(255,150,40,.35),transparent 70%),radial-gradient(50% 35% at 92% 78%,rgba(70,120,220,.28),transparent 70%),linear-gradient(180deg,#0a0709 0%,#120b10 55%,#0b0810 100%)}
+  .nh::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/nye/fireworks.svg) right -4% top -2%/min(62%,620px) no-repeat;opacity:.95}
+  .nh::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(circle at 6% 38%,#ffb347 0 3px,transparent 4px),radial-gradient(circle at 3% 52%,#ff6a4a 0 4px,transparent 5px),radial-gradient(circle at 10% 64%,#ffd27a 0 3px,transparent 4px),radial-gradient(circle at 5% 74%,#ff9a3c 0 5px,transparent 6px),radial-gradient(circle at 14% 46%,#ffd27a 0 2px,transparent 3px),radial-gradient(circle at 90% 62%,#ffcf8a 0 2px,transparent 3px),radial-gradient(circle at 96% 70%,#ffcf8a 0 3px,transparent 4px),radial-gradient(circle at 84% 72%,#ffb347 0 2px,transparent 3px)}
+  .nh .back{position:absolute;left:18px;top:16px;color:#fff;opacity:.75;text-decoration:none;font-size:14px}
+  .nh-logo{width:clamp(110px,12vw,150px);aspect-ratio:1/.9;background:#000;margin:0 auto clamp(18px,2.6vw,30px);display:grid;place-items:center}
+  .nh-logo img{width:92%;height:auto}
+  .nh-t1{font:900 clamp(22px,4.4vw,46px)/1 var(--disp);font-variation-settings:"wdth" 125;letter-spacing:.03em;text-transform:uppercase;color:#fbf1e4;margin:0 auto .06em;max-width:none}
+  .nh-t2{font:800 clamp(44px,8.6vw,96px)/1 var(--disp);font-variation-settings:"wdth" 108;color:#ff3d6e;margin:0 0 clamp(14px,2vw,22px);letter-spacing:-.01em}
+  .nh-lead{color:#fff;font-size:clamp(14px,1.4vw,17px);line-height:1.4;max-width:32em;margin:0 auto clamp(20px,3vw,32px)}
+  .nh-feat{display:flex;justify-content:center;align-items:stretch;list-style:none;margin:0 auto;padding:0;max-width:660px}
+  .nh-feat li{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 10px;font-size:clamp(13px,1.4vw,16px);line-height:1.3;color:#fff;font-weight:500}
+  .nh-feat li+li{border-left:2px solid #a8501f}
+  .nh-feat svg{width:clamp(28px,3vw,36px);height:auto}
+  .nh-date{background:#ff3d6e;color:#fff;text-align:center;padding:clamp(12px,1.5vw,16px) 14px;font-size:clamp(16px,2.4vw,28px);line-height:1.2;font-weight:400}
+  .nh-date b{font-weight:800}.nh-date sup{font-size:.5em}
+  .nh-time{margin:0 auto;padding:14px 18px 0;text-align:center;color:#d9cfc6;font-size:15px;max-width:none}
+  .nye{position:relative;isolation:isolate;max-width:none;margin:0;padding:clamp(18px,2.4vw,28px) max(18px,calc((100% - 820px)/2)) 70px}
+  .nye::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/nye/contour.svg) center top/100% auto no-repeat;opacity:.4;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 30%,transparent 70%);mask-image:linear-gradient(180deg,#000 0,#000 30%,transparent 70%)}
+  .pk{display:grid;gap:clamp(10px,2vw,22px);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:26px}
+  .pk label{position:relative;display:block;border:2px solid #8a4a2b;border-radius:18px;padding:clamp(14px,1.8vw,20px);cursor:pointer;background:rgba(8,5,6,.86);transition:border-color .15s,background .15s}
+  .pk input{position:absolute;opacity:0}
+  .pk label:has(input:checked){background:rgba(222,58,96,.92);border-color:#ff9db3}
+  .pk label:has(input:focus-visible){outline:3px solid #fff;outline-offset:3px}
+  .pk .tag{display:block;font-size:13px;color:#f3e9e2;margin-bottom:6px}
+  .pk b{display:block;font:500 clamp(18px,2vw,22px)/1.1 var(--body);color:#f3e9e2;margin-bottom:8px}
+  .pk .pr{display:block;font:800 clamp(26px,3vw,34px)/1 var(--disp);margin:0 0 10px;color:#fff;font-variation-settings:"wdth" 100}
+  .pk small{color:#f3e9e2;font-size:clamp(13px,1.2vw,15px);line-height:1.35;display:block}
+  .nye .opt,.nye .steps,.nye .terms{color:#cfc5bd}
+  @media(max-width:640px){.pk{grid-template-columns:1fr}.nh-feat li{padding:2px 4px}.nf .r2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main class="nye">
+<header class="nh">
   <a class="back" href="sips-n-taps.html">← Sips 'N' Taps</a>
-  <img class="logo" src="assets/logos/sipsntaps-white.png" alt="Sips 'N' Taps logo" width="84" height="84">
-  <p class="kicker">Thursday 31 December 2026 · 6:30 PM to 2:30 AM</p>
-  <h1>Ring in 2027 at Sips 'N' Taps</h1>
-  <p class="lead">Gather your friends, keep a table and count down to midnight with us at Courtyard by Marriott World Trade Centre.</p>
-  <ul class="incl">
-    <li>Sharing menu</li><li>Reserved table</li><li>Midnight countdown</li><li>Big screens</li>
+  <div class="nh-logo"><img src="assets/logos/sipsntaps-white.png" alt="Sips 'N' Taps logo" width="196" height="196"></div>
+  <p class="nh-t1">Ring in 2027 at</p>
+  <h1 class="nh-t2">Sips 'N' Taps</h1>
+  <p class="nh-lead">Gather your friends, keep a table and count down to midnight with us at Courtyard by Marriott World Trade Centre.</p>
+  <ul class="nh-feat">
+    <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="26" r="13"/><circle cx="26" cy="26" r="8"/><path d="M8 8v12M5 8v7a3 3 0 0 0 6 0V8M8 20v20M42 8c-3 3-3 10 0 14v18"/></svg><span>Sharing<br>Menu</span></li>
+    <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22h28M14 22v16M34 22v16M16 22v-8h16v8M6 30v-8M42 30v-8M6 26h6M36 26h6"/></svg><span>Reserved<br>Table</span></li>
+    <li><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="20" width="34" height="20" rx="3"/><path d="M13 27h4v6h-4zM21 27h4v6h-4zM29 27h4v6h-4M36 27v6M24 8v6M17 11l2 4M31 11l-2 4M12 15l3 2M36 15l-3 2"/></svg><span>Midnight<br>countdown</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="5" fill="#fff"/><path d="M19 15v18l15-9z" fill="#0b0810"/></svg><span>Big<br>screens</span></li>
   </ul>
-
+</header>
+<div class="nh-date">Thursday <b>31<sup>st</sup></b> December <b>2026</b> | <b>World Trade Centre</b></div>
+<main class="nye">
+  <p class="nh-time" style="padding-top:0;margin-bottom:22px">6:30 PM to 2:30 AM</p>
   <form class="nf" id="nf" novalidate>
     <div class="pk" role="radiogroup" aria-label="Choose a package">
-      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>1 guest</small></label>
-      <label><input type="radio" name="pkg" value="couple" checked><span class="tag">For two</span><b>Couple</b><span class="pr">AED 379</span><small>AED 190 each, plus a dessert to share</small></label>
-      <label><input type="radio" name="pkg" value="group"><span class="tag">Best value</span><b>Group of 6</b><span class="pr">AED 1,099</span><small>AED 183 each, free dessert platter and best available table</small></label>
+      <label><input type="radio" name="pkg" value="single"><span class="tag">Solo</span><b>Single</b><span class="pr">AED 199</span><small>Per person, pour house beverages.</small></label>
+      <label><input type="radio" name="pkg" value="couple" checked><span class="tag">For Two</span><b>Couple</b><span class="pr">AED 379</span><small>AED 190 each, Plus a dessert to share.</small></label>
+      <label><input type="radio" name="pkg" value="group"><span class="tag">Best Value</span><b>Group of 6</b><span class="pr">AED 1,099</span><small>AED 183 each, free dessert platter and best available table.</small></label>
     </div>
 
     <p class="opt" style="margin:0;font-size:13px;opacity:.8">3 to 5 guests: AED 379 for the first two, then AED 189 for each extra guest. 7 or more: AED 183 for each guest after the sixth.</p>
@@ -81,8 +102,8 @@
     <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <div class="total"><div><span>Total</span><small id="breakdown"></small></div><strong id="total">AED 379</strong></div>
-    <div class="dep"><div><span>Pay now to secure your table</span><small>Deposit, deducted from your total</small></div><strong id="dep">AED 100</strong></div>
-    <div class="dep"><div><span>Pay at the venue</span><small>Remaining balance</small></div><strong id="bal">AED 279</strong></div>
+    <div class="dep"><div><span>Pay now to secure your table</span><small>50% of your total</small></div><strong id="dep">AED 190</strong></div>
+    <div class="dep"><div><span>Pay at the venue</span><small>Remaining balance</small></div><strong id="bal">AED 189</strong></div>
     <p class="err" id="err" role="alert"></p>
     <button class="btn big" type="submit">Continue to deposit</button>
   </form>
@@ -90,7 +111,7 @@
   <section class="nf" id="pay" hidden>
     <h2 style="margin:0">Almost done</h2>
     <p id="psum" style="margin:0;color:var(--mute)"></p>
-    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener">1. Pay AED 100 deposit</a>
+    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener">1. Pay 50% deposit</a>
     <a class="btn big ghost" id="wabtn" href="#" target="_blank" rel="noopener">2. Send booking on WhatsApp</a>
     <p class="terms" style="margin:0">Your table is confirmed once we receive the deposit and your WhatsApp message. Send the payment screenshot or receipt in the same chat if asked.</p>
     <button class="btn ghost" type="button" id="edit">Change my booking</button>
@@ -98,10 +119,10 @@
 
   <ol class="steps">
     <li>Choose your package and 2.5 hour slot.</li>
-    <li>Pay a AED 100 deposit to secure your table.</li>
+    <li>Pay 50% of your total now to secure your table.</li>
     <li>Send the booking on WhatsApp and we confirm it. You pay the rest at the venue.</li>
   </ol>
-  <p class="terms">A AED 100 deposit per booking secures your table for your 2.5 hour slot and is deducted from your total. The balance is paid at the venue. Prices are in UAE dirhams. Cancellation: free cancellation or date change up to 72 hours before 31 December, with the deposit refunded in full. Within 72 hours, or for no-shows, the deposit is non-refundable but can be transferred to another guest. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
+  <p class="terms">A 50% deposit per booking secures your table for your 2.5 hour slot and is deducted from your total. The remaining 50% is paid at the venue. Prices are in UAE dirhams. Cancellation: free cancellation or date change up to 72 hours before 31 December, with the deposit refunded in full. Within 72 hours, or for no-shows, the deposit is non-refundable but can be transferred to another guest. Menu and event details may change. For groups above 6, each extra guest is AED 183.</p>
 </main>
 
 <script src="js/config.js"></script>
@@ -109,8 +130,9 @@
 (function(){
   /* ===== EDIT THESE ===== */
   var PRICE = {single:199, couple:379, mid:189, groupBase:1099, groupSize:6, extra:183}; // 1 guest 199, 2 guests 379, 3 to 5 guests +189 each after the couple, 6 guests 1,099, then +183 each
-  var DEPOSIT = 100;
-  var PAY_LINK = "https://example.com/pay-deposit";   // DUMMY: replace with the real AED 100 payment link
+  var DEPOSIT_PCT = 0.5;   // pay 50% now, the rest at the venue
+  function dep(t){return Math.ceil(t*DEPOSIT_PCT);}
+  var PAY_LINK = "https://paypage.ngenius-payments.com/v2/one-link?invoiceRef=f76cc894-eda9-4808-aa01-31e9d7cc1e02";
   var EVENT_START = 18.5, LAST_START = 24, SLOT = 2.5; // 6:30 PM start; last slot starts 12:00 AM and ends 2:30 AM
   var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
   /* ====================== */
@@ -118,7 +140,7 @@
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
   function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
-  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT)+(h>=24?" (1 Jan)":(h+SLOT>=24?" (ends 1 Jan)":""));tSel.appendChild(o);}
+  for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT);tSel.appendChild(o);}
 
   function pkgFor(n){return n===1?"single":n===2?"couple":n>=PRICE.groupSize?"group":"";}
   function labelFor(n){return n===1?"Single":n===2?"Couple":n>=PRICE.groupSize?"Group of 6+":"Small group (3 to 5)";}
@@ -132,7 +154,7 @@
       line = "Group of 6: AED "+PRICE.groupBase.toLocaleString("en")+(x?" + "+x+" × AED "+PRICE.extra:""); }
     return {total:total, line:line, n:n};
   }
-  function render(){var r=calc();var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=Math.min(DEPOSIT,r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
+  function render(){var r=calc();var pk=pkgFor(r.n);Array.prototype.forEach.call(f.querySelectorAll('input[name="pkg"]'),function(el){el.checked=(el.value===pk);});document.getElementById("total").textContent="AED "+r.total.toLocaleString("en");document.getElementById("breakdown").textContent=r.line;var d=dep(r.total);document.getElementById("dep").textContent="AED "+d;document.getElementById("bal").textContent="AED "+(r.total-d).toLocaleString("en");}
   function setPkg(p,n){f.querySelector('input[value="'+p+'"]').checked=true;g.value=n;render();}
 
   f.addEventListener("change",function(e){
@@ -153,7 +175,7 @@
     if(!name){err.textContent="Please enter your name.";f.name.focus();return;}
     if(mob.replace(/\D/g,"").length<8){err.textContent="Please enter a valid mobile number.";f.mobile.focus();return;}
     if(!WA){err.textContent="Booking is not available right now. Please call or message us.";return;}
-    var r=calc(), label=labelFor(r.n), d=Math.min(DEPOSIT,r.total), bal=(r.total-d).toLocaleString("en");
+    var r=calc(), label=labelFor(r.n), d=dep(r.total), bal=(r.total-d).toLocaleString("en");
     var msg = "New Year's Eve booking, Sips 'N' Taps\n"
       +"Date: Thursday 31 December 2026\n"
       +"Slot: "+tSel.value+"\n"
