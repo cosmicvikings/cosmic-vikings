@@ -8,6 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-4YSKKHWRJ9');
+  gtag('config', 'AW-7737266064');
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -235,6 +236,7 @@
   var tSel = document.getElementById("time");
   function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
   for(var h=EVENT_START;h<=LAST_START;h+=0.5){var o=document.createElement("option");o.textContent=fmt(h)+" to "+fmt(h+SLOT);tSel.appendChild(o);}
+  for(var i=0;i<tSel.options.length;i++){if(/^10:00 PM/.test(tSel.options[i].textContent)){tSel.selectedIndex=i;break;}}
 
   function pkgFor(n){return n===1?"single":n===2?"couple":n>=PRICE.groupSize?"group":"";}
   function labelFor(n){return n===1?"Single":n===2?"Couple":n>=PRICE.groupSize?"Group of 6+":"Small group (3 to 5)";}
