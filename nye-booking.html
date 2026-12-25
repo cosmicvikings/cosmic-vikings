@@ -38,6 +38,12 @@
   .hp{position:absolute;left:-9999px}
   .nf .fl{display:grid;gap:6px;font-size:14px;color:var(--mute)}
   #paidbox[hidden]{display:none}.btn.wa{background:#1f9d55;color:#fff;border-color:transparent}
+  .goback{justify-self:start;background:none;border:0;padding:4px 0;margin:-4px 0 0;font:600 15px var(--body);color:#fff;cursor:pointer;opacity:.9}.goback:hover{text-decoration:underline;opacity:1}
+  .payov{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#0b0810}.payov[hidden]{display:none}
+  .payov-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}.payov-bar .goback{margin:0;padding:8px 4px}
+  .payov-t{flex:1;text-align:center;font-weight:600;color:#fff;font-size:15px}.payov-bar a{color:#cfc5bd;font-size:14px}
+  #payframe{flex:1;width:100%;border:0;background:#fff}
+  .payov-foot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);color:#cfc5bd;font-size:14px}.payov-foot .btn{min-height:42px}
   .ph{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:stretch}
   .ph input[type=tel]{height:48px;padding-top:0;padding-bottom:0}
   .cc{position:relative}
@@ -144,6 +150,7 @@
   </form>
 
   <section class="nf" id="pay" hidden>
+    <button class="goback" type="button" id="back">&larr; Go back</button>
     <h2 style="margin:0">Almost done</h2>
     <p id="psum" style="margin:0;color:var(--mute)"></p>
     <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener">Pay 50% deposit</a>
@@ -152,7 +159,7 @@
       <a class="btn big wa" id="paidbtn" href="thank-you.html">I've paid, send my booking on WhatsApp</a>
     </div>
     <p class="terms" style="margin:0">Pay the deposit, then tap "I've paid" to send your booking details on WhatsApp. Your table is confirmed once we receive the deposit.</p>
-    <button class="btn ghost" type="button" id="edit">Change my booking</button>
+    <button class="btn ghost" type="button" id="edit">Go back and change my booking</button>
   </section>
 
   <section class="how" aria-labelledby="how-h">
@@ -174,6 +181,11 @@
     </ul>
   </section>
 </main>
+<div class="payov" id="payov" role="dialog" aria-modal="true" aria-label="Secure payment" hidden>
+  <div class="payov-bar"><button type="button" class="goback" id="payback">&larr; Go back</button><span class="payov-t">Secure payment</span><a id="paynew" href="#" target="_blank" rel="noopener">Open in new tab</a></div>
+  <iframe id="payframe" title="Secure payment" allow="payment" referrerpolicy="origin"></iframe>
+  <div class="payov-foot"><span>Finished paying?</span><a class="btn wa" id="payov-paid" href="thank-you.html">I've paid, send my booking on WhatsApp</a></div>
+</div>
 <a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.3 19.4L3 29l6.8-1.8A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 
 <script src="js/config.js"></script>
@@ -276,12 +288,27 @@
     document.getElementById("paybtn").textContent="Pay AED "+d+" deposit";document.getElementById("paidbox").hidden=true;
     document.getElementById("paybtn").href=PAY_LINK;
     try{localStorage.setItem("cv-nye-booking",JSON.stringify({msg:msg.replace("Deposit: AED "+d+" (to be paid online after this message)","Deposit: AED "+d+" (paid online)").replace(/\n\nPlease confirm my booking\. I will pay the AED \d+ deposit next\.$/,"\n\nI have paid the AED "+d+" deposit. Please confirm my booking."),name:name,total:r.total,dep:d,bal:bal,t:Date.now(),opened:0}));}catch(e){}
-    f.hidden=true;document.getElementById("pay").hidden=false;window.scrollTo(0,0);
+    f.hidden=true;document.getElementById("pay").hidden=false;document.getElementById("pay").scrollIntoView({behavior:"smooth",block:"start"});
     track("begin_checkout",{currency:"AED",value:r.total,guests:r.n});
   });
-  document.getElementById("paybtn").addEventListener("click",function(){track("nye_pay_click");document.getElementById("paidbox").hidden=false;});
+  var pov=document.getElementById("payov"), pfr=document.getElementById("payframe");
+  function openPay(e){
+    if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return;
+    if(e)e.preventDefault();
+    document.getElementById("paynew").href=PAY_LINK;
+    pfr.src=PAY_LINK;pov.hidden=false;document.body.style.overflow="hidden";
+    document.getElementById("paidbox").hidden=false;track("nye_pay_click");
+  }
+  function closePay(){pov.hidden=true;pfr.src="about:blank";document.body.style.overflow="";track("nye_pay_back");}
+  document.getElementById("paybtn").addEventListener("click",openPay);
+  document.getElementById("payback").addEventListener("click",closePay);
+  document.getElementById("payov-paid").addEventListener("click",function(){track("nye_paid_click");});
+  document.getElementById("paynew").addEventListener("click",function(){track("nye_pay_newtab");});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pov.hidden)closePay();});
   document.getElementById("paidbtn").addEventListener("click",function(){track("nye_paid_click");});
-  document.getElementById("edit").addEventListener("click",function(){document.getElementById("pay").hidden=true;f.hidden=false;});
+  function goBack(){document.getElementById("pay").hidden=true;f.hidden=false;f.scrollIntoView({behavior:"smooth",block:"start"});track("nye_go_back");}
+  document.getElementById("edit").addEventListener("click",goBack);
+  document.getElementById("back").addEventListener("click",goBack);
 })();
 </script>
 </body>
