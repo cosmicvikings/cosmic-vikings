@@ -202,7 +202,7 @@
     var ep=(window.CV_CONFIG&&String(window.CV_CONFIG.formEndpoint||"").trim())||""; if(!ep||msg===lastMail)return; lastMail=msg;
     var body={form:"booking",subject:"NYE booking: "+name+", "+r.n+" guest"+(r.n>1?"s":"")+", AED "+r.total.toLocaleString("en"),
       message:msg+"\n\nStatus: guest tapped Reserve my table. Deposit AED "+d+" is not paid yet.",
-      name:name,mobile:mob,email:email,guests:r.n,package:label,total:r.total};
+      name:name,mobile:mob,email:email,guests:r.n,package:label,total:r.total,slot:tSel.value,deposit:d,balance:bal,notes:f.notes.value.trim()};
     try{fetch(ep,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body),keepalive:true}).then(function(x){track(x.ok?"nye_admin_email_ok":"nye_admin_email_fail");}).catch(function(){track("nye_admin_email_fail");});}catch(e){}
   }
   function track(n,d){try{if(window.gtag)gtag("event",n,d||{});}catch(e){}}
