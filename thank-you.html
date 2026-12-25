@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4YSKKHWRJ9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4YSKKHWRJ9');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thank you | New Year's Eve at Sips 'N' Taps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+  body{background:#07060a}
+  .ty{position:relative;isolation:isolate;min-height:100vh;display:grid;place-items:center;padding:40px 18px;text-align:center;overflow:hidden}
+  .ty::before{content:"";position:absolute;inset:0;z-index:-2;background:url(assets/nye/hero-bg.jpg) center top/cover no-repeat}
+  .ty::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,6,10,.55),rgba(7,6,10,.9))}
+  .card{max-width:620px;width:100%;background:rgba(8,5,6,.82);border:1px solid rgba(255,255,255,.14);border-top:3px solid #ff3d6e;border-radius:20px;padding:clamp(22px,5vw,40px)}
+  .tick{width:64px;height:64px;border-radius:50%;background:#ff3d6e;display:grid;place-items:center;margin:0 auto 18px}
+  .tick svg{width:32px;height:32px}
+  .kicker{color:#ff3d6e;font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;max-width:none}
+  h1{font:800 clamp(32px,6vw,52px)/1.05 var(--disp);font-variation-settings:"wdth" 110;margin:0 0 12px;color:#fff}
+  .lead{color:#e6dfd8;font-size:17px;margin:0 auto 24px}
+  .when{display:inline-block;background:#ff3d6e;color:#fff;font-weight:700;padding:8px 18px;border-radius:999px;margin-bottom:26px;font-size:15px}
+  ol{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px;text-align:left}
+  ol li{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);border-radius:14px;padding:14px 16px;color:#e6dfd8;font-size:15px;line-height:1.5}
+  ol .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff3d6e;color:#fff;font:800 14px/1 var(--disp)}
+  ol b{color:#fff}
+  .acts{display:grid;gap:10px}
+  .btn.wa{background:#1f9d55;color:#fff;border-color:transparent}
+  .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
+  .sum{margin:0;text-align:left;background:rgba(255,255,255,.06);border-radius:14px;padding:14px 16px;color:#e6dfd8;font-size:15px;line-height:1.6;max-width:none}.sum b{color:#fff}
+  .auto{margin:0;color:#cfc5bd;font-size:14px;max-width:none}.auto a{color:#ff3d6e;cursor:pointer;text-decoration:underline}
+  small{display:block;color:#a9a69d;margin-top:18px;font-size:13px}
+</style>
+</head>
+<body>
+<main class="ty">
+  <section class="card">
+    <div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <p class="kicker">Booking details ready</p>
+    <h1>Thank you!</h1>
+    <p class="lead">Thank you for booking New Year's Eve at Sips 'N' Taps. Send your booking details on WhatsApp and we confirm your table once your deposit is matched.</p>
+    <span class="when">Thursday 31 December 2026 · Courtyard by Marriott</span>
+    <ol>
+      <li><span class="n">1</span><span><b>Send your booking details on WhatsApp.</b> Tap the button below. Your booking is already written for you, so just press send.</span></li>
+      <li><span class="n">2</span><span><b>We confirm your table.</b> Our team replies on WhatsApp once your booking and deposit are matched.</span></li>
+      <li><span class="n">3</span><span><b>Pay the balance at the venue.</b> The remaining amount is paid on the night.</span></li>
+    </ol>
+    <div class="acts">
+      <p class="sum" id="sum" hidden></p>
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send booking details on WhatsApp</a>
+      <p class="auto" id="auto" hidden></p>
+      <a class="btn ghost" href="index.html">Back to Cosmic Vikings</a>
+    </div>
+    <small>Only guests aged 21 and above are allowed entry.</small>
+  </section>
+</main>
+<script src="js/config.js"></script>
+<script>
+(function(){
+  var WA=(window.CV_CONFIG&&window.CV_CONFIG.whatsapp)||"", a=document.getElementById("wa"), sum=document.getElementById("sum"), auto=document.getElementById("auto"), K="cv-nye-booking", B=null, timer=null;
+  function ev(n){try{gtag("event",n);}catch(e){}}
+  try{B=JSON.parse(localStorage.getItem(K)||"null");if(B&&Date.now()-B.t>72*3600*1000)B=null;}catch(e){B=null;}
+  var text=B?B.msg:"Hi, I have paid the deposit for New Year's Eve at Sips 'N' Taps. Please find my payment receipt attached.";
+  if(!WA){a.hidden=true;}
+  else{
+    a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(text);
+    a.addEventListener("click",function(){ev("nye_booking_whatsapp");mark();clearInterval(timer);auto.hidden=true;});
+  }
+  function mark(){if(B){B.opened=1;try{localStorage.setItem(K,JSON.stringify(B));}catch(e){}}}
+  if(B){
+    sum.hidden=false;
+    sum.innerHTML="<b>"+String(B.name).replace(/[<>&]/g,"")+"</b>, your booking<br>Total AED "+Number(B.total).toLocaleString("en")+" · Deposit AED "+B.dep+" · Balance at the venue AED "+B.bal;
+    if(WA&&!B.opened){
+      var n=6;auto.hidden=false;
+      function tick(){auto.innerHTML="Opening WhatsApp in "+n+"… <a id='now'>Open now</a> · <a id='stop'>Cancel</a>";
+        document.getElementById("now").onclick=function(){clearInterval(timer);go();};
+        document.getElementById("stop").onclick=function(){clearInterval(timer);auto.hidden=true;};}
+      function go(){mark();ev("nye_booking_whatsapp_auto");location.href=a.href;}
+      tick();timer=setInterval(function(){n--;if(n<=0){clearInterval(timer);go();}else tick();},1000);
+    }
+  }
+  ev("nye_thank_you_view");
+})();
+</script>
+</body>
+</html>

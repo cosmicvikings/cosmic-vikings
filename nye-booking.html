@@ -36,7 +36,18 @@
   .dep span{color:var(--ink)}.dep small{display:block;color:var(--mute);font-size:13px}.dep strong{font:700 22px/1 var(--disp)}
   .btn.big{width:100%}
   .hp{position:absolute;left:-9999px}
-  #paybtn[hidden]{display:none}
+  .nf .fl{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+  #paidbox[hidden]{display:none}.btn.wa{background:#1f9d55;color:#fff;border-color:transparent}
+  .ph{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:stretch}
+  .ph input[type=tel]{height:48px;padding-top:0;padding-bottom:0}
+  .cc{position:relative}
+  .ccb{display:flex;align-items:center;gap:7px;width:100%;height:48px;padding:0 10px;font:15px var(--body);color:var(--ink);background:#16171b;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+  .ccb img{width:22px;height:auto;max-height:16px;object-fit:cover;border-radius:2px;flex:none}
+  .ccb i{margin-left:auto;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-2px,-2px)}
+  .ccl{position:absolute;z-index:20;top:54px;left:0;width:150px;max-height:260px;overflow:auto;margin:0;padding:6px;list-style:none;background:#16171b;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.55)}
+  .ccl li{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--ink)}
+  .ccl li:hover,.ccl li:focus{background:rgba(255,255,255,.1);outline:none}.ccl li[aria-selected=true]{background:rgba(244,67,108,.25)}
+  .ccl li img{width:22px;height:auto;max-height:16px;object-fit:cover;border-radius:2px;flex:none}
 
   body{background:#07060a}
   .nhw{position:relative;overflow:hidden;background:#07060a}
@@ -103,7 +114,7 @@
     <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="5" fill="#fff"/><path d="M19 15v18l15-9z" fill="#0b0810"/></svg><span>Big<br>screens</span></li>
   </ul>
 </header></div>
-<div class="nh-date">Thursday <b>31<sup>st</sup></b> December <b>2026</b> | <b>World Trade Centre</b></div>
+<div class="nh-date">Thursday <b>31<sup>st</sup></b> December <b>2026</b> | <b>Courtyard by Marriott</b></div>
 <main class="nye">
   <p class="nh-time" style="padding-top:0;margin-bottom:22px">6:30 PM to 2:30 AM</p>
   <form class="nf" id="nf" novalidate>
@@ -119,9 +130,10 @@
     </div>
     <div class="r2">
       <label>Your name<input type="text" name="name" autocomplete="name" required></label>
-      <label>Mobile (WhatsApp)<input type="tel" name="mobile" autocomplete="tel" placeholder="+971" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
     </div>
-    <label>Notes <span class="opt">optional</span><textarea name="notes" rows="2" placeholder="Birthday, seating wishes"></textarea></label>
+    <div class="fl"><span>Mobile (WhatsApp)</span><span class="ph"><span class="cc" id="ccw"><button type="button" class="ccb" id="ccb" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><img id="ccf" src="assets/flags/ae.png" alt="" width="22" height="16"><span id="cct">+971</span><i aria-hidden="true"></i></button><ul class="ccl" id="ccl" role="listbox" aria-label="Country code" hidden></ul><input type="hidden" name="cc" id="cc" value="971"></span><input type="tel" name="mobile" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></span></div>
+    <label><span>Notes <span class="opt">optional</span></span><textarea name="notes" rows="2" placeholder="Birthday, seating wishes"></textarea></label>
     <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <div class="total"><div><span>Total</span><small id="breakdown"></small></div><strong id="total">AED 379</strong></div>
@@ -134,10 +146,12 @@
   <section class="nf" id="pay" hidden>
     <h2 style="margin:0">Almost done</h2>
     <p id="psum" style="margin:0;color:var(--mute)"></p>
-    <a class="btn big" id="wabtn" href="#" target="_blank" rel="noopener">1. Send booking on WhatsApp</a>
-    <p class="terms" id="paynote" style="margin:0">Send your booking on WhatsApp first. The deposit button appears after you tap it.</p>
-    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener" hidden>2. Pay 50% deposit</a>
-    <p class="terms" style="margin:0">Your table is confirmed once we receive your WhatsApp message and the deposit. Send the payment screenshot or receipt in the same chat if asked.</p>
+    <a class="btn big" id="paybtn" href="#" target="_blank" rel="noopener">Pay 50% deposit</a>
+    <div id="paidbox" hidden>
+      <p style="margin:0 0 10px;color:var(--ink)"><b>Paid?</b> Tap below to send your booking details to us on WhatsApp.</p>
+      <a class="btn big wa" id="paidbtn" href="thank-you.html">I've paid, send my booking on WhatsApp</a>
+    </div>
+    <p class="terms" style="margin:0">Pay the deposit, then tap "I've paid" to send your booking details on WhatsApp. Your table is confirmed once we receive the deposit.</p>
     <button class="btn ghost" type="button" id="edit">Change my booking</button>
   </section>
 
@@ -171,11 +185,40 @@
   function dep(t){return Math.ceil(t*DEPOSIT_PCT);}
   var PAY_LINK = "https://paypage.ngenius-payments.com/v2/one-link?invoiceRef=f76cc894-eda9-4808-aa01-31e9d7cc1e02";
   var EVENT_START = 18.5, LAST_START = 24, SLOT = 2.5; // 6:30 PM start; last slot starts 12:00 AM and ends 2:30 AM
+  var lastMail="";
+  function mailAdmin(r,label,d,bal,name,mob,msg,email){
+    var ep=(window.CV_CONFIG&&String(window.CV_CONFIG.formEndpoint||"").trim())||""; if(!ep||msg===lastMail)return; lastMail=msg;
+    var body={form:"booking",subject:"NYE booking: "+name+", "+r.n+" guest"+(r.n>1?"s":"")+", AED "+r.total.toLocaleString("en"),
+      message:msg+"\n\nStatus: guest tapped Reserve my table. Deposit AED "+d+" is not paid yet.",
+      name:name,mobile:mob,email:email,guests:r.n,package:label,total:r.total};
+    try{fetch(ep,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body),keepalive:true}).then(function(x){track(x.ok?"nye_admin_email_ok":"nye_admin_email_fail");}).catch(function(){track("nye_admin_email_fail");});}catch(e){}
+  }
   function track(n,d){try{if(window.gtag)gtag("event",n,d||{});}catch(e){}}
   var WA = (window.CV_CONFIG && window.CV_CONFIG.whatsapp) || "";
   /* ====================== */
 
   var fab=document.getElementById("fab");if(WA){fab.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hi, I have a question about New Year's Eve at Sips 'N' Taps.");fab.addEventListener("click",function(){track("nye_whatsapp_chat");});}else{fab.hidden=true;}
+  /* country code picker: flag + code */
+  (function(){
+    var LIST=[["ae","United Arab Emirates",971],["in","India",91],["pk","Pakistan",92],["sa","Saudi Arabia",966],["qa","Qatar",974],["kw","Kuwait",965],["bh","Bahrain",973],["om","Oman",968],["gb","United Kingdom",44],["us","United States",1],["ca","Canada",1],["ru","Russia",7],["ph","Philippines",63],["bd","Bangladesh",880],["lk","Sri Lanka",94],["np","Nepal",977],["eg","Egypt",20],["jo","Jordan",962],["lb","Lebanon",961],["sy","Syria",963],["iq","Iraq",964],["ir","Iran",98],["ye","Yemen",967],["tr","Turkey",90],["af","Afghanistan",93],["de","Germany",49],["fr","France",33],["it","Italy",39],["es","Spain",34],["pt","Portugal",351],["nl","Netherlands",31],["be","Belgium",32],["ch","Switzerland",41],["at","Austria",43],["se","Sweden",46],["no","Norway",47],["dk","Denmark",45],["fi","Finland",358],["ie","Ireland",353],["pl","Poland",48],["ro","Romania",40],["gr","Greece",30],["ua","Ukraine",380],["au","Australia",61],["nz","New Zealand",64],["za","South Africa",27],["ng","Nigeria",234],["ke","Kenya",254],["et","Ethiopia",251],["sd","Sudan",249],["ma","Morocco",212],["dz","Algeria",213],["tn","Tunisia",216],["cn","China",86],["jp","Japan",81],["kr","South Korea",82],["sg","Singapore",65],["my","Malaysia",60],["id","Indonesia",62],["th","Thailand",66],["vn","Vietnam",84],["br","Brazil",55],["mx","Mexico",52],["ar","Argentina",54]];
+    var btn=document.getElementById("ccb"),ul=document.getElementById("ccl"),val=document.getElementById("cc"),fl=document.getElementById("ccf"),tx=document.getElementById("cct");
+    LIST.forEach(function(c,i){var li=document.createElement("li");li.setAttribute("role","option");li.tabIndex=-1;li.dataset.i=i;li.title=c[1];li.setAttribute("aria-label",c[1]+" +"+c[2]);
+      li.innerHTML='<img src="assets/flags/'+c[0]+'.png" alt="" width="22" height="16"><span>+'+c[2]+'</span>';ul.appendChild(li);});
+    function pick(i){var c=LIST[i];val.value=c[2];fl.src="assets/flags/"+c[0]+".png";tx.textContent="+"+c[2];btn.title=c[1];
+      Array.prototype.forEach.call(ul.children,function(li,k){li.setAttribute("aria-selected",k===i?"true":"false");});close();}
+    function open(){ul.hidden=false;btn.setAttribute("aria-expanded","true");var sel=ul.querySelector('[aria-selected="true"]')||ul.firstChild;sel.focus();sel.scrollIntoView({block:"nearest"});}
+    function close(){ul.hidden=true;btn.setAttribute("aria-expanded","false");}
+    btn.addEventListener("click",function(){ul.hidden?open():close();});
+    btn.addEventListener("keydown",function(e){if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();open();}});
+    ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li){pick(+li.dataset.i);btn.focus();}});
+    ul.addEventListener("keydown",function(e){var li=document.activeElement;
+      if(e.key==="ArrowDown"){e.preventDefault();if(li.nextSibling)li.nextSibling.focus();}
+      else if(e.key==="ArrowUp"){e.preventDefault();if(li.previousSibling)li.previousSibling.focus();}
+      else if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(+li.dataset.i);btn.focus();}
+      else if(e.key==="Escape"||e.key==="Tab"){close();btn.focus();}});
+    document.addEventListener("click",function(e){if(!document.getElementById("ccw").contains(e.target))close();});
+    pick(0);
+  })();
   var f = document.getElementById("nf"), g = document.getElementById("guests");
   var tSel = document.getElementById("time");
   function fmt(h){h=h%24;var hh=Math.floor(h),m=(h%1)?"30":"00",ap=hh>=12?"PM":"AM";return (hh%12||12)+":"+m+" "+ap;}
@@ -210,9 +253,10 @@
     e.preventDefault();
     var err=document.getElementById("err"); err.textContent="";
     if(f.botcheck.checked) return;
-    var name=f.name.value.trim(), mob=f.mobile.value.trim();
+    var name=f.name.value.trim(), email=f.email.value.trim(), raw=f.mobile.value.trim(), full=/^(\+|00)/.test(raw), local=raw.replace(/\D/g,"").replace(/^(00)?/,full?"":"").replace(/^0+/,""), mob=full?"+"+local:"+"+f.cc.value+" "+local;
     if(!name){err.textContent="Please enter your name.";f.name.focus();return;}
-    if(mob.replace(/\D/g,"").length<8){err.textContent="Please enter a valid mobile number.";f.mobile.focus();return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent="Please enter a valid email address.";f.email.focus();return;}
+    if(local.length<6||(full?local:f.cc.value+local).length<8){err.textContent="Please enter a valid mobile number.";f.mobile.focus();return;}
     if(!WA){err.textContent="Booking is not available right now. Please call or message us.";return;}
     var r=calc(), label=labelFor(r.n), d=dep(r.total), bal=(r.total-d).toLocaleString("en");
     var msg = "New Year's Eve booking, Sips 'N' Taps\n"
@@ -224,18 +268,19 @@
       +"Deposit: AED "+d+" (to be paid online after this message)\n"
       +"Balance at venue: AED "+bal+"\n"
       +"Name: "+name+"\n"
-      +"Mobile: "+mob
+      +"Mobile: "+mob+"\nEmail: "+email
       +(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"")
       +"\n\nPlease confirm my booking. I will pay the AED "+d+" deposit next.";
+    mailAdmin(r,label,d,bal,name,mob,msg,email);
     document.getElementById("psum").textContent=label+", "+r.n+" guest"+(r.n>1?"s":"")+", "+tSel.value+". Total AED "+r.total.toLocaleString("en")+". Pay AED "+d+" now and AED "+bal+" at the venue.";
-    document.getElementById("paybtn").textContent="2. Pay AED "+d+" deposit";document.getElementById("paybtn").hidden=true;document.getElementById("paynote").hidden=false;
+    document.getElementById("paybtn").textContent="Pay AED "+d+" deposit";document.getElementById("paidbox").hidden=true;
     document.getElementById("paybtn").href=PAY_LINK;
-    document.getElementById("wabtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+    try{localStorage.setItem("cv-nye-booking",JSON.stringify({msg:msg.replace("Deposit: AED "+d+" (to be paid online after this message)","Deposit: AED "+d+" (paid online)").replace(/\n\nPlease confirm my booking\. I will pay the AED \d+ deposit next\.$/,"\n\nI have paid the AED "+d+" deposit. Please confirm my booking."),name:name,total:r.total,dep:d,bal:bal,t:Date.now(),opened:0}));}catch(e){}
     f.hidden=true;document.getElementById("pay").hidden=false;window.scrollTo(0,0);
     track("begin_checkout",{currency:"AED",value:r.total,guests:r.n});
   });
-  document.getElementById("wabtn").addEventListener("click",function(){document.getElementById("paybtn").hidden=false;document.getElementById("paynote").hidden=true;track("nye_whatsapp_sent");});
-  document.getElementById("paybtn").addEventListener("click",function(){track("nye_pay_click");});
+  document.getElementById("paybtn").addEventListener("click",function(){track("nye_pay_click");document.getElementById("paidbox").hidden=false;});
+  document.getElementById("paidbtn").addEventListener("click",function(){track("nye_paid_click");});
   document.getElementById("edit").addEventListener("click",function(){document.getElementById("pay").hidden=true;f.hidden=false;});
 })();
 </script>
