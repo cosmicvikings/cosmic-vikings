@@ -10,7 +10,8 @@ from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST, PORT = "smtp.office365.com", 587
-MAILBOX = "reservations@cosmicvikings.com"
+MAILBOX = "purchase@cosmicvikings.com"   # sender (SMTP login)
+RECIPIENT = "reservations@cosmicvikings.com"   # receives the forms
 LISTEN = ("127.0.0.1", 8787)
 FORMS = {"booking", "enquiry", "feedback"}
 MAX_BODY = 20_000
@@ -49,7 +50,7 @@ def build(data):
         raise ValueError("message")
     msg = EmailMessage()
     msg["From"] = f"Cosmic Vikings website <{MAILBOX}>"
-    msg["To"] = MAILBOX
+    msg["To"] = RECIPIENT
     subject = " ".join(str(data.get("subject") or "Website form").split())
     msg["Subject"] = subject[:200]
     reply = str(data.get("email") or "")

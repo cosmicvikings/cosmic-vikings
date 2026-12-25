@@ -5,7 +5,8 @@ set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run this with sudo."; exit 1; }
 REPO=/home/azureuser/projects/algomotive
 WEB=/var/www/cosmicvikings
-MAILBOX=reservations@cosmicvikings.com
+MAILBOX=purchase@cosmicvikings.com
+RECIPIENT=reservations@cosmicvikings.com
 git_() { sudo -u azureuser git -C "$REPO" "$@"; }
 
 echo "1/5 Checking the Nginx site..."
@@ -91,4 +92,4 @@ git_ archive origin/main | tar -x --no-same-owner -C "$WEB"
 
 echo
 echo "DONE. Open https://cosmicvikings.com, make a test booking with 'Send by email',"
-echo "and check $MAILBOX."
+echo "and check $RECIPIENT."
